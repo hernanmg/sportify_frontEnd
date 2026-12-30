@@ -20,7 +20,7 @@ El package Dart interno del repo (`sportify_amateur`) no se ve en la tienda; no 
 | Área | Estado |
 |------|--------|
 | Bundle ID | `ar.com.myscode.keepsync` (igual que Android) |
-| iOS mínimo | 13.0 (`project.pbxproj` + `ios/Podfile`) |
+| iOS mínimo | 15.0 (`project.pbxproj` + `ios/Podfile`) |
 | Dispositivos | Solo iPhone (`TARGETED_DEVICE_FAMILY = 1`) |
 | Face ID | `NSFaceIDUsageDescription` + `local_auth` |
 | Contactos | `NSContactsUsageDescription` + macro `PERMISSION_CONTACTS` en Podfile |
@@ -114,17 +114,22 @@ Los package/bundle viejos (`app.keepsync.sports`, `app.sportify`, `sportify.amat
    - Nombre: **`KeepSync ASC`** (tiene que coincidir con `integrations.app_store_connect` en `codemagic.yaml`)
    - Issuer ID, Key ID y el `.p8` del paso anterior.
 3. **Code signing identities → iOS certificates** → "Generate certificate" (tipo Apple Distribution) con la misma key. Codemagic lo guarda y lo reutiliza.
+   - Crear en Apple Developer → Profiles un perfil **App Store Connect** para `ar.com.myscode.keepsync` con ese certificado.
+   - En **Code signing identities → iOS provisioning profiles** → "Fetch profiles" → descargarlo.
 4. Agregar la app: conectar el repositorio (GitHub/GitLab/Bitbucket). Codemagic detecta `codemagic.yaml`.
 5. **Start new build** → rama → workflow **iOS TestFlight**.
 
 El workflow hace lo siguiente:
-- `flutter pub get` y `pod install`.
-- Descarga o crea el perfil de App Store para `ar.com.myscode.keepsync`.
+- Usa Flutter 3.41.9 y Xcode 26.6 (versiones fijas).
+- `flutter pub get`, `flutter precache --ios` y `pod install`.
+- Usa el perfil de App Store para `ar.com.myscode.keepsync` cargado en Code signing identities.
 - Calcula el build number como el último de TestFlight más uno.
 - Ejecuta `flutter build ipa` con `API_BASE_URL` apuntando a Render.
 - Sube a App Store Connect y lo manda a TestFlight.
 
 La versión visible sale de `version:` en `pubspec.yaml` (hoy `0.1.0`).
+
+> Antes de abril 2027 (Apple exige Xcode 27): migrar a UIScene en `AppDelegate.swift` e `Info.plist`, actualizar `firebase_messaging` a 16.7+ y reemplazar `font_awesome_flutter` 10. Después subir las versiones de Flutter y Xcode en `codemagic.yaml`.
 
 ---
 
@@ -191,7 +196,7 @@ Los cambios de cuenta requieren **redeploy en Render**:
 
 | Error | Solución |
 |-------|----------|
-| `No matching profiles found for bundle identifier "ar.com.myscode.keepsync"` | Falta el App ID (paso 3) o la key de Codemagic no es App Manager |
+| `No matching profiles found for bundle identifier "ar.com.myscode.keepsync"` | Falta cargar el perfil de App Store en Code signing identities (paso 6) |
 | `Invalid large app icon ... alpha channel` | Regenerar íconos con `remove_alpha_ios: true` (ya configurado en `pubspec.yaml`) |
 | `The bundle version must be higher than the previously uploaded version` | Revisar `APP_STORE_APPLE_ID` en `codemagic.yaml` (lo usa para calcular el build number) |
 | La app se cierra al abrir | Revisar las claves `Facebook*` en `Info.plist` |

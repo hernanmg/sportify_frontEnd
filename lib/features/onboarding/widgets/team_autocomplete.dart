@@ -190,7 +190,7 @@ class _TeamAutocompleteState extends State<TeamAutocomplete> {
                 if (_showCreateOption && _controller.text.trim().isNotEmpty)
                   ListTile(
                     leading: CircleAvatar(
-                      backgroundColor: KeepSyncColors.turf[100],
+                      backgroundColor: KeepSyncColors.turf.withValues(alpha: 0.2),
                       child: Icon(
                         Icons.add,
                         color: Colors.green[800],

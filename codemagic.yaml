@@ -8,8 +8,10 @@ workflows:
       # Nombre EXACTO de la API key cargada en Codemagic > Team integrations > App Store Connect.
       app_store_connect: KeepSync ASC
     environment:
-      flutter: stable
-      xcode: latest
+      # Versiones fijas: Flutter 3.44+ rompe font_awesome_flutter 10 y Xcode 27 exige UIScene.
+      # Apple exige Xcode 27 desde abril 2027.
+      flutter: 3.41.9
+      xcode: 26.6
       cocoapods: default
       ios_signing:
         distribution_type: app_store
@@ -20,7 +22,9 @@ workflows:
         API_BASE_URL: https://sportify-backend-yyqe.onrender.com
     scripts:
       - name: Dependencias Flutter
-        script: flutter pub get
+        script: |
+          flutter pub get
+          flutter precache --ios
       - name: CocoaPods
         script: cd ios && pod install --repo-update
       - name: Perfiles de firma
@@ -28,7 +32,7 @@ workflows:
       - name: Build IPA
         script: |
           LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID" || echo 0)
-          BUILD_NUMBER=$((LATEST + 1))
+          BUILD_NUMBER=$(( ${LATEST:-0} + 1 ))
           flutter build ipa --release \
             --build-number=$BUILD_NUMBER \
             --dart-define=API_BASE_URL=$API_BASE_URL \
