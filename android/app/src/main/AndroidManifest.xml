@@ -16,7 +16,7 @@
             android:value="@string/facebook_client_token"/>
 
         <activity
-            android:name="app.keepsync.sports.MainActivity"
+            android:name="ar.com.myscode.keepsync.MainActivity"
             android:exported="true"
             android:launchMode="singleTop"
             android:theme="@style/LaunchTheme"

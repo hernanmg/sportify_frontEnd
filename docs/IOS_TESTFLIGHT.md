@@ -1,4 +1,4 @@
-﻿# iOS: de cero a TestFlight (KeepSync Sports)
+# iOS: de cero a TestFlight (KeepSync Sports)
 
 Guía para publicar la app en TestFlight desde Windows usando **Codemagic** (compila en Mac en la nube).
 
@@ -9,7 +9,7 @@ Marca actual: **KeepSync Sports** (antes Sportify / Sportify Amateur).
 | Qué | Valor | ¿Se puede cambiar después? |
 |-----|-------|----------------------------|
 | Nombre en el iPhone / App Store | `KeepSync Sports` | Sí, en cualquier build |
-| Bundle ID | `app.keepsync.sports` | **No** una vez creado el App ID en Apple |
+| Bundle ID | `ar.com.myscode.keepsync` | **No** una vez creado el App ID en Apple |
 
 El package Dart interno del repo (`sportify_amateur`) no se ve en la tienda; no hace falta renombrarlo.
 
@@ -19,7 +19,7 @@ El package Dart interno del repo (`sportify_amateur`) no se ve en la tienda; no 
 
 | Área | Estado |
 |------|--------|
-| Bundle ID | `app.keepsync.sports` (igual que Android) |
+| Bundle ID | `ar.com.myscode.keepsync` (igual que Android) |
 | iOS mínimo | 13.0 (`project.pbxproj` + `ios/Podfile`) |
 | Dispositivos | Solo iPhone (`TARGETED_DEVICE_FAMILY = 1`) |
 | Face ID | `NSFaceIDUsageDescription` + `local_auth` |
@@ -61,7 +61,7 @@ La regla 4.8 de Apple exige "Sign in with Apple" **solo si la app ofrece login c
 
 1. [Certificates, IDs & Profiles](https://developer.apple.com/account/resources/identifiers/list) → **Identifiers** → `+` → App IDs → App.
    - Description: `KeepSync Sports`
-   - Bundle ID (Explicit): `app.keepsync.sports`
+   - Bundle ID (Explicit): `ar.com.myscode.keepsync`
    - Capabilities: marcar **Push Notifications**.
 2. **Keys** → `+` → nombre `KeepSync APNs` → marcar **Apple Push Notifications service (APNs)** → descargar el `.p8`. Se descarga **una sola vez**, así que guardalo. Anotar el **Key ID**.
 
@@ -69,18 +69,18 @@ La regla 4.8 de Apple exige "Sign in with Apple" **solo si la app ofrece login c
 
 ## 4. Firebase (push)
 
-Los package/bundle viejos (`app.sportify`, `sportify.amateur`, `com.example.sportifyAmateur`) ya no valen. Hay que registrar **Android e iOS** con `app.keepsync.sports`.
+Los package/bundle viejos (`app.keepsync.sports`, `app.sportify`, `sportify.amateur`, `com.example.sportifyAmateur`) ya no valen. Hay que registrar **Android e iOS** con `ar.com.myscode.keepsync`.
 
 1. [Firebase Console](https://console.firebase.google.com/) → proyecto `sportify-amateur-dev` → Configuración del proyecto.
 2. **Agregar app → Android**
-   - Nombre del paquete: `app.keepsync.sports`
+   - Nombre del paquete: `ar.com.myscode.keepsync`
    - Descargar y reemplazar `android/app/google-services.json`
    - En `lib/firebase_options.dart` (bloque `android`), actualizar `appId` si cambió.
 3. **Agregar app → iOS**
-   - ID del paquete: `app.keepsync.sports`
+   - ID del paquete: `ar.com.myscode.keepsync`
    - Descargar `GoogleService-Info.plist` (solo para copiar el `GOOGLE_APP_ID`; no hace falta agregarlo al proyecto).
-   - En `lib/firebase_options.dart` (bloque `ios`), reemplazar `appId`. `iosBundleId` ya está en `app.keepsync.sports`.
-4. **Cloud Messaging** → app iOS `app.keepsync.sports` → **Clave de autenticación de APNs** → subir el `.p8`, con su Key ID y Team ID.
+   - En `lib/firebase_options.dart` (bloque `ios`), reemplazar `appId`. `iosBundleId` ya está en `ar.com.myscode.keepsync`.
+4. **Cloud Messaging** → app iOS `ar.com.myscode.keepsync` → **Clave de autenticación de APNs** → subir el `.p8`, con su Key ID y Team ID.
 5. Podés borrar las apps viejas de Firebase cuando las nuevas funcionen.
 
 > El id del proyecto Firebase (`sportify-amateur-dev`) es interno; no hace falta renombrarlo.
@@ -93,7 +93,7 @@ Los package/bundle viejos (`app.sportify`, `sportify.amateur`, `com.example.spor
    - Plataforma: iOS
    - Nombre: `KeepSync Sports` (si está tomado, probar `KeepSync Sports - Equipos`)
    - Idioma principal: Español (México) o Español (España)
-   - Bundle ID: `app.keepsync.sports`
+   - Bundle ID: `ar.com.myscode.keepsync`
    - SKU: `keepsync-001`
 2. Entrar a la app → **Información de la app** → copiar el **Apple ID** numérico (ej. `6740000000`).
 3. Pegar ese número en `codemagic.yaml` → `APP_STORE_APPLE_ID`.
@@ -119,7 +119,7 @@ Los package/bundle viejos (`app.sportify`, `sportify.amateur`, `com.example.spor
 
 El workflow hace lo siguiente:
 - `flutter pub get` y `pod install`.
-- Descarga o crea el perfil de App Store para `app.keepsync.sports`.
+- Descarga o crea el perfil de App Store para `ar.com.myscode.keepsync`.
 - Calcula el build number como el último de TestFlight más uno.
 - Ejecuta `flutter build ipa` con `API_BASE_URL` apuntando a Render.
 - Sube a App Store Connect y lo manda a TestFlight.
@@ -139,7 +139,7 @@ Después de subir, Apple procesa el build (de 10 a 30 minutos). Te llega un emai
 
 Para externos, completar en TestFlight → Información de prueba:
 - Descripción de la beta y email de feedback.
-- **Cuenta demo** (email + contraseña de un usuario de prueba con equipo cargado).
+- **Cuenta demo**: `revision@myscode.com.ar` (rol DT, equipo demo). Se crea en el deploy de Render con `src/database/migrations/033-review-dt-user.sql`.
 - Qué probar (se puede reutilizar `docs/GUIA_TESTER_JUGADOR.md`).
 
 El tester instala la app **TestFlight** desde la App Store y acepta la invitación.
@@ -157,7 +157,7 @@ El tester instala la app **TestFlight** desde la App Store y acepta la invitaci�
 - [ ] Cerrar sesión.
 - [ ] Eliminar cuenta con un usuario descartable y verificar que no puede volver a entrar.
 
-> Push **no funciona en simulador**. Si no llega en un iPhone real, revisar el `.p8` en Firebase y que la app iOS de Firebase tenga el bundle `app.keepsync.sports`.
+> Push **no funciona en simulador**. Si no llega en un iPhone real, revisar el `.p8` en Firebase y que la app iOS de Firebase tenga el bundle `ar.com.myscode.keepsync`.
 
 ---
 
@@ -191,7 +191,7 @@ Los cambios de cuenta requieren **redeploy en Render**:
 
 | Error | Solución |
 |-------|----------|
-| `No matching profiles found for bundle identifier "app.keepsync.sports"` | Falta el App ID (paso 3) o la key de Codemagic no es App Manager |
+| `No matching profiles found for bundle identifier "ar.com.myscode.keepsync"` | Falta el App ID (paso 3) o la key de Codemagic no es App Manager |
 | `Invalid large app icon ... alpha channel` | Regenerar íconos con `remove_alpha_ios: true` (ya configurado en `pubspec.yaml`) |
 | `The bundle version must be higher than the previously uploaded version` | Revisar `APP_STORE_APPLE_ID` en `codemagic.yaml` (lo usa para calcular el build number) |
 | La app se cierra al abrir | Revisar las claves `Facebook*` en `Info.plist` |

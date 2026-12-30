@@ -13,10 +13,10 @@ workflows:
       cocoapods: default
       ios_signing:
         distribution_type: app_store
-        bundle_identifier: app.keepsync.sports
+        bundle_identifier: ar.com.myscode.keepsync
       vars:
         # Apple ID numérico de la app (App Store Connect > App > Información general).
-        APP_STORE_APPLE_ID: 0000000000
+        APP_STORE_APPLE_ID: 6851202674
         API_BASE_URL: https://sportify-backend-yyqe.onrender.com
     scripts:
       - name: Dependencias Flutter

@@ -48,7 +48,7 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions android = FirebaseOptions(
     apiKey: 'AIzaSyCNuDnOFPaijaIEStWebsY5i_yD_GVYORg',
-    appId: '1:489565755634:android:d59899985a21285dfd586b',
+    appId: '1:489565755634:android:fa66f81081d96bedfd586b',
     messagingSenderId: '489565755634',
     projectId: 'sportify-amateur-dev',
     storageBucket: 'sportify-amateur-dev.firebasestorage.app',
@@ -56,11 +56,11 @@ class DefaultFirebaseOptions {
 
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyAez82BIutAhAlz8wz9zdLTe2mkisxJ-_A',
-    appId: '1:489565755634:ios:52ee92c257b97f49fd586b',
+    appId: '1:489565755634:ios:5e4a8055301dfa81fd586b',
     messagingSenderId: '489565755634',
     projectId: 'sportify-amateur-dev',
     storageBucket: 'sportify-amateur-dev.firebasestorage.app',
-    iosBundleId: 'app.keepsync.sports',
+    iosBundleId: 'ar.com.myscode.keepsync',
   );
 
   static const FirebaseOptions web = FirebaseOptions(
