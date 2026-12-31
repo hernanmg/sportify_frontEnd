@@ -31,8 +31,8 @@ class HelpContent {
       ],
       steps: [
         'En Inicio ves tu nombre y tu rol (Jugador, DT, etc.).',
-        'Usá los accesos rápidos para ir a Gestión Deportiva, Finanzas o Mis eventos.',
-        'Si sos DT o capitán, también aparece el Panel del equipo.',
+        'En Accesos rápidos tenés Gestión deportiva y, si sos DT, capitán o admin, también Finanzas.',
+        'Tocá Agregar o Editar para sumar o quitar accesos disponibles para tu perfil, como Mis eventos o el Panel del equipo.',
         'El ícono de ayuda (?) abre una búsqueda para encontrar guías al instante.',
       ],
       tip: 'Deslizá hacia abajo en Inicio para ver el banner de tu equipo activo.',
@@ -73,6 +73,8 @@ class HelpContent {
         'categoría',
         'buena fe',
         'invitado',
+        'capitán',
+        'capitanía',
       ],
       steps: [
         'Entrá a Gestión Deportiva → Plantel.',
@@ -80,6 +82,8 @@ class HelpContent {
         'Agregá jugadores con app (vinculados) o sin app (invitados/guest).',
         'Asigná número de camiseta y estado de buena fe cuando corresponda.',
         'Los cambios impactan en convocatorias y partidos.',
+        'Si sos DT o admin, abrí el menú ⋮ de un jugador para marcarlo como capitán (C), segundo (C2) o tercero (C3).',
+        'Desde ese mismo menú podés darle permisos de capitán por un plazo o por tiempo indefinido.',
       ],
       tip: 'Un jugador sin app puede sumarse al plantel y vincularse después.',
     ),

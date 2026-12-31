@@ -1,9 +1,11 @@
-﻿import 'package:flutter/material.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:sportify_amateur/core/services/user_service.dart';
 import 'package:sportify_amateur/core/services/role_service.dart';
 import 'package:sportify_amateur/models/user.dart';
 import 'package:sportify_amateur/models/role.dart';
+import 'package:sportify_amateur/widgets/player_avatar.dart';
 
 class AdminUsersScreen extends StatefulWidget {
   const AdminUsersScreen({super.key});
@@ -47,7 +49,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error al cargar datos: $e'),
+            content: Text('Error al cargar datos: ${ApiErrorMessages.from(e)}'),
             backgroundColor: KeepSyncColors.flare,
           ),
         );
@@ -106,7 +108,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error al eliminar usuario: $e'),
+            content: Text('Error al eliminar usuario: ${ApiErrorMessages.from(e)}'),
             backgroundColor: KeepSyncColors.flare,
           ),
         );
@@ -232,7 +234,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
       } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error al cambiar rol: $e'),
+            content: Text('Error al cambiar rol: ${ApiErrorMessages.from(e)}'),
             backgroundColor: KeepSyncColors.flare,
           ),
         );
@@ -264,7 +266,7 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
           // Barra de búsqueda
           Container(
             padding: const EdgeInsets.all(16),
-            color: Colors.grey[100],
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
             child: TextField(
               controller: _searchController,
               decoration: InputDecoration(
@@ -278,11 +280,6 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
                         },
                       )
                     : null,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                filled: true,
-                fillColor: Colors.white,
               ),
             ),
           ),
@@ -406,15 +403,13 @@ class _AdminUsersScreenState extends State<AdminUsersScreen> {
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: user.isActive ? Colors.green : Colors.red,
-          child: Text(
-            user.name.substring(0, 1).toUpperCase(),
-            style: const TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
+        leading: PlayerAvatar(
+          avatarUrl: user.avatarUrl,
+          displayName: user.displayName,
+          backgroundColor: user.isActive
+              ? KeepSyncColors.turf
+              : KeepSyncColors.flare,
+          foregroundColor: KeepSyncColors.white,
         ),
         title: Text(
           user.displayName,

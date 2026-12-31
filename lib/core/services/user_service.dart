@@ -1,3 +1,4 @@
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
 import 'package:dio/dio.dart';
 import 'package:sportify_amateur/core/common/dio_client.dart';
 import 'package:sportify_amateur/models/role.dart';
@@ -26,7 +27,7 @@ class UserService {
       }
       throw Exception('Error al obtener los usuarios');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -39,7 +40,7 @@ class UserService {
       }
       throw Exception('Error al crear el usuario');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -53,7 +54,7 @@ class UserService {
       }
       throw Exception('Error al obtener el perfil');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -66,7 +67,7 @@ class UserService {
       }
       throw Exception('Error al actualizar el usuario');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -78,7 +79,7 @@ class UserService {
         throw Exception('Error al eliminar el usuario');
       }
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -171,7 +172,7 @@ class UserService {
         throw Exception('Error al asignar rol');
       }
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -183,7 +184,7 @@ class UserService {
         throw Exception('Error al remover rol');
       }
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -197,7 +198,7 @@ class UserService {
       }
       throw Exception('Usuario no encontrado');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -213,7 +214,7 @@ class UserService {
       }
       throw Exception('Error al buscar usuarios');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -227,7 +228,7 @@ class UserService {
       }
       throw Exception('Error al obtener usuarios eliminados');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -239,7 +240,7 @@ class UserService {
       }
       throw Exception('Error al restaurar usuario');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -250,7 +251,7 @@ class UserService {
         throw Exception('Error al eliminar permanentemente el usuario');
       }
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -266,7 +267,7 @@ class UserService {
       }
       throw Exception('Error al actualizar rol del usuario');
     } catch (e) {
-      throw Exception('Error actualizando rol del usuario: $e');
+      throw AppException.from(e, fallback: 'Error actualizando rol del usuario. Intentá de nuevo.');
     }
   }
 }

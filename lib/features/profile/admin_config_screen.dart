@@ -1,7 +1,5 @@
 ﻿import 'package:flutter/material.dart';
-import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:sportify_amateur/core/services/auth_storage_services.dart';
-import 'package:sportify_amateur/core/services/role_service.dart';
 import 'package:sportify_amateur/core/services/admin_metrics_service.dart';
 import 'package:sportify_amateur/widgets/smooth_header_gradient.dart';
 
@@ -88,8 +86,6 @@ class _AdminConfigScreenState extends State<AdminConfigScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Configuración General'),
-        backgroundColor: KeepSyncColors.flare,
-        elevation: 0,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),

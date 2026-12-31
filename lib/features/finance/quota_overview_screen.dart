@@ -1,4 +1,5 @@
 ﻿import 'package:flutter/material.dart';
+import 'package:sportify_amateur/widgets/error_state_view.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:provider/provider.dart';
 import 'package:sportify_amateur/core/common/active_workspace_provider.dart';
@@ -22,6 +23,7 @@ class _QuotaOverviewScreenState extends State<QuotaOverviewScreen> {
   QuotaOverview? _overview;
   List<QuotaSeries> _series = [];
   bool _loading = true;
+  Object? _error;
   bool _canManageFinance = false;
 
   @override
@@ -37,7 +39,10 @@ class _QuotaOverviewScreenState extends State<QuotaOverviewScreen> {
   }
 
   Future<void> _load() async {
-    setState(() => _loading = true);
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
     try {
       final season = context.read<SeasonProvider>().season;
       final categoryId = context.read<ActiveWorkspaceProvider>().categoryId;
@@ -60,13 +65,10 @@ class _QuotaOverviewScreenState extends State<QuotaOverviewScreen> {
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _loading = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(FinanceService.errorMessage(e)),
-          backgroundColor: KeepSyncColors.flare,
-        ),
-      );
+      setState(() {
+        _loading = false;
+        _error = e;
+      });
     }
   }
 
@@ -380,7 +382,13 @@ class _QuotaOverviewScreenState extends State<QuotaOverviewScreen> {
       ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
-          : o == null
+          : _error != null
+              ? ErrorStateView(
+                  title: 'No pudimos cargar el estado de cuotas',
+                  error: _error,
+                  onRetry: _load,
+                )
+              : o == null
               ? const Center(child: Text('Sin datos'))
               : Column(
                   children: [

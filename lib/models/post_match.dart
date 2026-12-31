@@ -25,7 +25,7 @@ class PostMatchPlayerOfMatch {
     return PostMatchPlayerOfMatch(
       userId: json['userId'] as int,
       userName: json['userName']?.toString() ?? 'Jugador',
-      avatarUrl: json['avatarUrl']?.toString(),
+      avatarUrl: _parseAvatarUrl(json['avatarUrl'] ?? json['avatar_url']),
       jerseyNumber: json['jerseyNumber'] as int?,
       officialScore: _toDouble(json['officialScore']),
       teamAvgScore: _toDouble(json['teamAvgScore']),
@@ -73,7 +73,7 @@ class PostMatchPlayerRow {
     return PostMatchPlayerRow(
       userId: json['userId'] as int,
       userName: json['userName']?.toString() ?? 'Jugador',
-      avatarUrl: json['avatarUrl']?.toString(),
+      avatarUrl: _parseAvatarUrl(json['avatarUrl'] ?? json['avatar_url']),
       jerseyNumber: json['jerseyNumber'] as int?,
       isConvoked: json['isConvoked'] as bool? ?? true,
       attended: json['attended'] as bool?,
@@ -121,7 +121,7 @@ class PostMatchLineupRow {
     return PostMatchLineupRow(
       userId: json['userId'] as int,
       userName: json['userName']?.toString() ?? 'Jugador',
-      avatarUrl: json['avatarUrl']?.toString(),
+      avatarUrl: _parseAvatarUrl(json['avatarUrl'] ?? json['avatar_url']),
       jerseyNumber: json['jerseyNumber'] as int?,
       playingPosition: json['playingPosition']?.toString(),
       role: json['role']?.toString() ?? 'player',
@@ -370,4 +370,10 @@ double? _toDouble(dynamic v) {
   if (v == null) return null;
   if (v is num) return v.toDouble();
   return double.tryParse(v.toString());
+}
+
+String? _parseAvatarUrl(dynamic raw) {
+  final url = raw?.toString().trim();
+  if (url == null || url.isEmpty || url == 'null') return null;
+  return url;
 }

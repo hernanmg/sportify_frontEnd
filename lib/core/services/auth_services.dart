@@ -139,21 +139,8 @@ class AuthService {
       ApiErrorMessages.isColdStartLike(e);
 
   static String loginErrorMessage(Object error) {
-    if (error is DioException) {
-      if (_isConnectionTimeout(error)) {
-        return ApiErrorMessages.coldStart;
-      }
-      final data = error.response?.data;
-      if (data is Map && data['message'] != null) {
-        final msg = data['message'];
-        if (msg is List) return msg.join('\n');
-        return msg.toString();
-      }
-      if (error.response?.statusCode == 401) {
-        return 'Email o contraseña incorrectos';
-      }
-    }
-    return ApiErrorMessages.from(error, fallback: 'No se pudo iniciar sesión');
+    return ApiErrorMessages.from(error,
+        fallback: 'No pudimos iniciar sesión. Intentá de nuevo.');
   }
 
   Future<bool> signInWithEmail(String email, String password) async {
@@ -174,24 +161,24 @@ class AuthService {
         try {
           response = await _dio.post('/auth/login', data: payload);
         } on DioException catch (retryError) {
-          throw Exception(loginErrorMessage(retryError));
+          throw AppException(loginErrorMessage(retryError));
         }
       } else {
-        throw Exception(loginErrorMessage(e));
+        throw AppException(loginErrorMessage(e));
       }
     }
 
     print('📡 Respuesta del servidor: ${response.statusCode}');
 
     if (response.statusCode != 200) {
-      throw Exception('No se pudo iniciar sesión (${response.statusCode})');
+      throw const AppException('No pudimos iniciar sesión. Intentá de nuevo.');
     }
 
     final data = Map<String, dynamic>.from(response.data as Map);
     final token = data['accessToken']?.toString();
     final refreshToken = data['refreshToken']?.toString();
     if (token == null || token.isEmpty || refreshToken == null) {
-      throw Exception('Respuesta del servidor incompleta');
+      throw const AppException(ApiErrorMessages.badResponse);
     }
 
     await secureStorage.write(key: 'authToken', value: token);
@@ -213,18 +200,24 @@ class AuthService {
   }
 
   /// Desbloqueo rápido con huella / Face ID (cualquier rol).
+  /// Devuelve false si se canceló la verificación; lanza [AppException]
+  /// si la sesión venció o no hay conexión.
   Future<bool> tryBiometricUnlock() async {
     final userId = await storageService.getUserId();
-    if (userId == null) return false;
+    if (userId == null || !await storageService.hasSession()) {
+      throw const AppException(ApiErrorMessages.sessionExpired,
+          statusCode: 401);
+    }
     if (!await biometricService.isEnabledForUser(userId)) return false;
     if (!await biometricService.authenticate()) return false;
-    try {
-      await storageService.renewToken();
-      return true;
-    } catch (_) {
-      final token = await storageService.getToken();
-      return token != null;
-    }
+    await storageService.renewToken();
+    resumeSessionServices();
+    return true;
+  }
+
+  void resumeSessionServices() {
+    PushRegistrationService.instance.registerAfterLogin();
+    NotificationService().startBackgroundSync();
   }
 
   Future<void> maybeOfferBiometricEnrollment(BuildContext context) async {
@@ -264,33 +257,22 @@ class AuthService {
   }
 
   Future<void> signOut() async {
-    await PushRegistrationService.instance.unregisterOnLogout();
+    DioClient.sessionActive = false;
+    try {
+      await PushRegistrationService.instance.unregisterOnLogout();
+    } catch (e) {
+      debugPrint('FCM logout: $e');
+    }
     NotificationService().disconnectOnLogout();
     await storageService.logout();
   }
 
   Future<Map<String, dynamic>> getProfile() async {
     try {
-      final headers = await storageService.getHeaders();
-      final response = await http.get(
-        Uri.parse('$backendUrl/users/profile'),
-        headers: headers,
-      );
-
-      if (response.statusCode == 200) {
-        return json.decode(response.body);
-      } else if (response.statusCode == 401) {
-        try {
-          await storageService.renewToken();
-          return getProfile();
-        } catch (_) {
-          throw Exception('Sesión expirada');
-        }
-      } else {
-        throw Exception('Error al obtener el perfil');
-      }
+      final response = await _dio.get('/users/profile');
+      return Map<String, dynamic>.from(response.data as Map);
     } catch (e) {
-      throw Exception('Error general: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -319,8 +301,7 @@ class AuthService {
 
   Future<Map<String, dynamic>> checkAuthStatus() async {
     try {
-      final token = await storageService.getToken();
-      if (token == null) {
+      if (!await storageService.hasSession()) {
         return {'isAuthenticated': false, 'needsOnboarding': false};
       }
 
@@ -342,10 +323,13 @@ class AuthService {
           (profile.lastName?.trim().isNotEmpty ?? false);
 
       var hasTeams = false;
+      var teamsUnknown = false;
       try {
         final teams = await TeamService().getMyTeams();
         hasTeams = teams.isNotEmpty;
-      } catch (_) {}
+      } catch (_) {
+        teamsUnknown = true;
+      }
 
       final isPlatformAdmin =
           role == 'super_admin' || role == 'manager' || role == 'admin';
@@ -360,7 +344,8 @@ class AuthService {
       }
 
       // Solo DT debe unirse con código; platform admin crea equipos desde Gestión.
-      var needsTeamSetup = role == 'dt' && !hasTeams && !skippedTeamSetup;
+      var needsTeamSetup =
+          role == 'dt' && !hasTeams && !teamsUnknown && !skippedTeamSetup;
 
       return {
         'isAuthenticated': true,
@@ -374,14 +359,34 @@ class AuthService {
       };
     } catch (e) {
       print('Error checking auth status: $e');
-      return {'isAuthenticated': false, 'needsOnboarding': false};
+      final transient = ApiErrorMessages.statusOf(e) != 401 &&
+          await storageService.hasSession();
+      return {
+        'isAuthenticated': false,
+        'needsOnboarding': false,
+        'transientError': transient,
+        'error': ApiErrorMessages.from(e),
+      };
     }
   }
 
   /// Navegación post-login/registro según onboarding y alta en equipo.
-  Future<void> navigateAfterAuth(BuildContext context) async {
-    final authStatus = await checkAuthStatus();
+  Future<void> navigateAfterAuth(
+    BuildContext context, {
+    Map<String, dynamic>? status,
+  }) async {
+    final authStatus = status ?? await checkAuthStatus();
     if (!context.mounted) return;
+    if (authStatus['isAuthenticated'] != true) {
+      final transient = authStatus['transientError'] == true;
+      throw AppException(
+        transient
+            ? (authStatus['error']?.toString() ?? ApiErrorMessages.connection)
+            : ApiErrorMessages.sessionExpired,
+        statusCode: transient ? null : 401,
+      );
+    }
+    DioClient.sessionActive = true;
     if (authStatus['needsTeamSetup'] == true) {
       Navigator.pushReplacementNamed(context, '/staff-team-setup');
     } else if (authStatus['needsOnboarding'] == true) {
@@ -413,7 +418,6 @@ class AuthService {
       });
 
       print('📡 Respuesta del servidor: ${response.statusCode}');
-      print('📦 Datos recibidos: ${response.data}');
 
       if (response.statusCode == 201) {
         // Procesar la respuesta del backend y guardar tokens
@@ -444,7 +448,8 @@ class AuthService {
       }
     } catch (e) {
       print('💥 Error en registro con Email: $e');
-      return false;
+      throw AppException.from(e,
+          fallback: 'No pudimos crear la cuenta. Intentá de nuevo.');
     }
   }
 }

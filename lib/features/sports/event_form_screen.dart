@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -12,7 +13,9 @@ import 'package:sportify_amateur/core/services/event_expenses_service.dart';
 import 'package:sportify_amateur/core/services/auth_storage_services.dart';
 import 'package:sportify_amateur/core/utils/user_capabilities.dart';
 import 'package:sportify_amateur/models/sport_event.dart';
+import 'package:sportify_amateur/models/event_location.dart';
 import 'package:sportify_amateur/models/my_team_option.dart';
+import 'package:sportify_amateur/widgets/event_location_picker.dart';
 import 'package:sportify_amateur/features/sports/social_event_expenses_screen.dart';
 import 'package:sportify_amateur/features/sports/convocation_form_screen.dart';
 import 'package:sportify_amateur/features/sports/post_match_screen.dart';
@@ -61,6 +64,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
   final _titleController = TextEditingController();
   final _descriptionController = TextEditingController();
   final _locationController = TextEditingController();
+  EventLocationValue _eventLocation = const EventLocationValue();
   final _durationController = TextEditingController();
   final _opponentController = TextEditingController();
   final _notesController = TextEditingController();
@@ -262,6 +266,12 @@ class _EventFormScreenState extends State<EventFormScreen> {
     _titleController.text = event.title;
     _descriptionController.text = event.description ?? '';
     _locationController.text = event.location ?? '';
+    _eventLocation = EventLocationValue.fromEvent(
+      location: event.location,
+      locationLat: event.locationLat,
+      locationLng: event.locationLng,
+      locationUrl: event.locationUrl,
+    );
     _durationController.text = event.durationMinutes?.toString() ?? '';
     _opponentController.text = event.opponentName ?? '';
     _notesController.text = event.notes ?? '';
@@ -452,13 +462,10 @@ class _EventFormScreenState extends State<EventFormScreen> {
               maxLines: 3,
             ),
             const SizedBox(height: 16),
-            TextFormField(
-              controller: _locationController,
-              decoration: const InputDecoration(
-                labelText: 'Ubicación',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.location_on),
-              ),
+            EventLocationPicker(
+              value: _eventLocation,
+              textController: _locationController,
+              onChanged: (value) => setState(() => _eventLocation = value),
             ),
           ],
         ),
@@ -1154,8 +1161,11 @@ class _EventFormScreenState extends State<EventFormScreen> {
             : _descriptionController.text,
         'type': _selectedType.value,
         'eventDate': eventDateTime.toIso8601String(),
-        'location':
-            _locationController.text.isEmpty ? null : _locationController.text,
+        ..._eventLocation
+            .copyWith(
+              text: _locationController.text,
+            )
+            .toPayload(),
         'teamId': _selectedTeam!.teamId,
         'durationMinutes': _durationController.text.isEmpty
             ? null
@@ -1233,9 +1243,9 @@ class _EventFormScreenState extends State<EventFormScreen> {
             'durationMinutes': _durationController.text.isEmpty
                 ? null
                 : int.tryParse(_durationController.text),
-            'location': _locationController.text.isEmpty
-                ? null
-                : _locationController.text,
+            ..._eventLocation
+                .copyWith(text: _locationController.text)
+                .toPayload(),
             'categoryIds': _selectedCategoryIds.isEmpty
                 ? null
                 : _selectedCategoryIds.toList(),
@@ -1277,7 +1287,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content:
-                          Text('No se pudo registrar un invitado externo: $e'),
+                          Text('No se pudo registrar un invitado externo: ${ApiErrorMessages.from(e)}'),
                       backgroundColor: Colors.orange,
                     ),
                   );
@@ -1371,7 +1381,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error al guardar evento: $e'),
+            content: Text('Error al guardar evento: ${ApiErrorMessages.from(e)}'),
             backgroundColor: KeepSyncColors.flare,
           ),
         );
@@ -1533,7 +1543,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error al leer contactos: $e')),
+        SnackBar(content: Text('Error al leer contactos: ${ApiErrorMessages.from(e)}')),
       );
     }
   }

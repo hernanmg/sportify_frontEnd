@@ -1,3 +1,4 @@
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -82,7 +83,7 @@ class SeasonSelectorChip extends StatelessWidget {
                   } catch (e) {
                     if (ctx.mounted) {
                       ScaffoldMessenger.of(ctx).showSnackBar(
-                        SnackBar(content: Text('Error: $e')),
+                        SnackBar(content: Text(ApiErrorMessages.from(e))),
                       );
                     }
                   }
@@ -113,7 +114,7 @@ class SeasonSelectorChip extends StatelessWidget {
       } catch (e) {
         if (context.mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('No se pudo guardar: $e')),
+            SnackBar(content: Text('No se pudo guardar: ${ApiErrorMessages.from(e)}')),
           );
         }
       }

@@ -17,6 +17,11 @@ class ActiveWorkspaceProvider extends ChangeNotifier {
   int? _categoryId;
   bool _loading = false;
   bool _ready = false;
+  Object? _error;
+  String? _loadedForUser;
+
+  /// Error de la última carga de equipos, si falló.
+  Object? get error => _error;
 
   Team? get team => _team;
   int? get teamId => _team?.id;
@@ -52,6 +57,13 @@ class ActiveWorkspaceProvider extends ChangeNotifier {
     if (_loading && !force) return;
     _loading = true;
     try {
+      final currentUser = await _authStorage.getUserId();
+      if (_loadedForUser != null && _loadedForUser != currentUser) {
+        _team = null;
+        _categoryId = null;
+        _teamOptions = [];
+      }
+      _loadedForUser = currentUser;
       final role = await _authStorage.getRole();
       final isPlatformAdmin = UserCapabilities.isPlatformAdmin(role);
 
@@ -101,8 +113,10 @@ class ActiveWorkspaceProvider extends ChangeNotifier {
       _team = resolved;
       _categoryId = resolvedCategory;
       _ready = true;
+      _error = null;
       notifyListeners();
-    } catch (_) {
+    } catch (e) {
+      _error = e;
       _ready = true;
       notifyListeners();
     } finally {

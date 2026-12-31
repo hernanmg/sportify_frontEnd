@@ -300,7 +300,6 @@ class _SponsorsScreenState extends State<SponsorsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Patrocinadores'),
-        backgroundColor: Colors.deepOrange,
       ),
       floatingActionButton: _isStaff && _teamId != null
           ? FloatingActionButton(

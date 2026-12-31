@@ -141,8 +141,6 @@ class _TeamAutocompleteState extends State<TeamAutocomplete> {
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
             ),
-            filled: true,
-            fillColor: Colors.white,
           ),
           onChanged: _searchTeams,
         ),

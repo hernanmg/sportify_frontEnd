@@ -1,3 +1,4 @@
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
 import 'package:dio/dio.dart';
 import 'package:sportify_amateur/core/common/dio_client.dart';
 import 'package:sportify_amateur/models/sport_event.dart';
@@ -90,7 +91,7 @@ class ConvocationsService {
       }
       throw Exception('Error al obtener convocatorias');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -147,7 +148,7 @@ class ConvocationsService {
       }
       throw Exception('Error al crear convocatoria');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -161,7 +162,7 @@ class ConvocationsService {
       }
       throw Exception('Error al crear partido oficial');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -175,7 +176,7 @@ class ConvocationsService {
       }
       throw Exception('Error al crear partido amistoso');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -190,7 +191,7 @@ class ConvocationsService {
       }
       throw Exception('Error al actualizar convocatoria');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -202,7 +203,7 @@ class ConvocationsService {
         throw Exception('Error al eliminar convocatoria');
       }
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -217,7 +218,7 @@ class ConvocationsService {
       }
       throw Exception('Error al enviar convocatoria');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -229,7 +230,7 @@ class ConvocationsService {
         throw Exception('Error al reenviar convocatoria');
       }
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -261,7 +262,7 @@ class ConvocationsService {
       }
       throw Exception('Error al obtener estadísticas');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -275,7 +276,7 @@ class ConvocationsService {
       }
       throw Exception('Error al obtener respuestas');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -294,7 +295,7 @@ class ConvocationsService {
       }
       throw Exception('Error al obtener convocatorias próximas');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -308,7 +309,7 @@ class ConvocationsService {
       }
       throw Exception('Error al obtener mis convocatorias');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -335,7 +336,7 @@ class ConvocationsService {
       }
       throw Exception('Error al obtener respuestas pendientes');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -354,7 +355,7 @@ class ConvocationsService {
       }
       throw Exception('Error al confirmar participación');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -371,7 +372,24 @@ class ConvocationsService {
       }
       throw Exception('Error al rechazar participación');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
+    }
+  }
+
+  Future<EventParticipant> undoParticipation(int convocationId,
+      {String? notes}) async {
+    try {
+      final response =
+          await _dio.post('/convocations/$convocationId/undo', data: {
+        if (notes != null) 'notes': notes,
+      });
+
+      if (response.statusCode == 200) {
+        return EventParticipant.fromJson(response.data);
+      }
+      throw Exception('Error al deshacer la respuesta');
+    } catch (e) {
+      throw AppException.from(e);
     }
   }
 

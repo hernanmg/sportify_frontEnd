@@ -1,11 +1,11 @@
-﻿import 'package:flutter/material.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:sportify_amateur/core/services/auth_storage_services.dart';
 import 'package:sportify_amateur/core/services/roster_service.dart';
 import 'package:sportify_amateur/core/services/sport_positions_service.dart';
 import 'package:sportify_amateur/core/utils/user_capabilities.dart';
 import 'package:sportify_amateur/models/sport_position.dart';
-import 'package:dio/dio.dart';
 import 'package:sportify_amateur/core/services/user_service.dart';
 import 'package:sportify_amateur/core/services/team_service.dart';
 import 'package:sportify_amateur/models/player_roster.dart';
@@ -170,7 +170,7 @@ class _RosterFormImprovedScreenState extends State<RosterFormImprovedScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error al cargar datos: $e'),
+            content: Text('Error al cargar datos: ${ApiErrorMessages.from(e)}'),
             backgroundColor: KeepSyncColors.flare,
           ),
         );
@@ -729,13 +729,11 @@ class _RosterFormImprovedScreenState extends State<RosterFormImprovedScreen> {
       if (mounted) {
         String errorMessage = 'Error desconocido';
 
-        final errorString = e is DioException
-            ? RosterService.errorMessage(e)
-            : e.toString();
-        if (errorString.contains('Usuario con ID') &&
+        final errorString = RosterService.errorMessage(e);
+        if (errorString.contains('Usuario') &&
             errorString.contains('no encontrado')) {
           errorMessage = 'El usuario seleccionado no existe en el sistema';
-        } else if (errorString.contains('Equipo con ID') &&
+        } else if (errorString.contains('Equipo') &&
             errorString.contains('no encontrado')) {
           errorMessage = 'El equipo seleccionado no existe';
         } else if (errorString.contains('número') &&
@@ -745,22 +743,8 @@ class _RosterFormImprovedScreenState extends State<RosterFormImprovedScreen> {
         } else if (errorString.contains('ya está registrado')) {
           errorMessage =
               'El jugador ya está registrado en esta temporada para este equipo';
-        } else if (errorString.contains('404')) {
-          errorMessage =
-              'Recurso no encontrado. Verifica que el usuario y equipo existan.';
-        } else if (errorString.contains('403')) {
-          errorMessage = 'No tienes permisos para realizar esta acción';
-        } else if (errorString.contains('400')) {
-          errorMessage = 'Datos inválidos. Verifica la información ingresada.';
-        } else if (errorString.contains('500')) {
-          errorMessage = 'Error interno del servidor. Intenta nuevamente.';
         } else {
-          // Limpiar el mensaje de error
-          errorMessage = errorString
-              .replaceFirst('Exception: ', '')
-              .replaceFirst('Error de conexión: ', '')
-              .replaceAll('DioException', 'Error de conexión')
-              .replaceAll('Client error', 'Error del cliente');
+          errorMessage = errorString;
         }
 
         ScaffoldMessenger.of(context).showSnackBar(

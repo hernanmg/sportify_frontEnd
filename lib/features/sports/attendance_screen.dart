@@ -1,5 +1,5 @@
 ﻿import 'package:flutter/material.dart';
-import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
+import 'package:sportify_amateur/widgets/error_state_view.dart';
 import 'package:sportify_amateur/core/services/attendance_service.dart';
 import 'package:sportify_amateur/core/services/sport_events_service.dart';
 import 'package:sportify_amateur/features/sports/event_attendance_screen.dart';
@@ -22,6 +22,7 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
   TeamAttendanceReport? _report;
   List<SportEvent> _recentEvents = [];
   bool _loading = true;
+  Object? _error;
 
   @override
   void initState() {
@@ -30,7 +31,10 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
   }
 
   Future<void> _load() async {
-    setState(() => _loading = true);
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
     try {
       final report =
           await _attendanceService.getTeamReport(widget.teamId, limit: 40);
@@ -53,13 +57,10 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
       });
     } catch (e) {
       if (!mounted) return;
-      setState(() => _loading = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(AttendanceService.errorMessage(e)),
-          backgroundColor: KeepSyncColors.flare,
-        ),
-      );
+      setState(() {
+        _loading = false;
+        _error = e;
+      });
     }
   }
 
@@ -95,7 +96,13 @@ class _AttendanceScreenState extends State<AttendanceScreen> {
                 Expanded(
                   child: _loading
                       ? const Center(child: CircularProgressIndicator())
-                      : TabBarView(
+                      : _error != null
+                          ? ErrorStateView(
+                              title: 'No pudimos cargar las asistencias',
+                              error: _error,
+                              onRetry: _load,
+                            )
+                          : TabBarView(
                           children: [
                             _playersTab(),
                             _sessionsTab(),

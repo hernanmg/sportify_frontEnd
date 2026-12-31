@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:sportify_amateur/core/services/sport_service.dart';
 import 'package:sportify_amateur/models/sport.dart';
@@ -31,7 +32,7 @@ class _SportsCatalogTabState extends State<SportsCatalogTab> {
       });
     } catch (e) {
       setState(() => _isLoading = false);
-      _showSnack('Error al cargar deportes: $e', isError: true);
+      _showSnack('Error al cargar deportes: ${ApiErrorMessages.from(e)}', isError: true);
     }
   }
 
@@ -41,7 +42,7 @@ class _SportsCatalogTabState extends State<SportsCatalogTab> {
       _showSnack('Deportes iniciales cargados');
       _loadSports();
     } catch (e) {
-      _showSnack('Error al cargar iniciales: $e', isError: true);
+      _showSnack('Error al cargar iniciales: ${ApiErrorMessages.from(e)}', isError: true);
     }
   }
 
@@ -90,7 +91,7 @@ class _SportsCatalogTabState extends State<SportsCatalogTab> {
       }
       _loadSports();
     } catch (e) {
-      _showSnack('Error al guardar: $e', isError: true);
+      _showSnack('Error al guardar: ${ApiErrorMessages.from(e)}', isError: true);
     }
   }
 
@@ -124,7 +125,7 @@ class _SportsCatalogTabState extends State<SportsCatalogTab> {
       _showSnack('Deporte eliminado');
       _loadSports();
     } catch (e) {
-      _showSnack('Error al eliminar: $e', isError: true);
+      _showSnack('Error al eliminar: ${ApiErrorMessages.from(e)}', isError: true);
     }
   }
 

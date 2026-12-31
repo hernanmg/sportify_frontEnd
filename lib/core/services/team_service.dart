@@ -63,7 +63,7 @@ class TeamService {
       }
       throw Exception('Error al obtener tus equipos');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -77,7 +77,7 @@ class TeamService {
       }
       throw Exception('Error al obtener equipos');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -91,7 +91,7 @@ class TeamService {
       }
       throw Exception('Error al obtener equipo');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -110,7 +110,7 @@ class TeamService {
       }
       throw Exception('Error al buscar equipos');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -141,7 +141,7 @@ class TeamService {
       }
       throw Exception('Error al crear equipo');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -155,7 +155,7 @@ class TeamService {
       }
       throw Exception('Error al actualizar equipo');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -171,7 +171,7 @@ class TeamService {
       }
       throw Exception('Error al guardar hora de cumpleaños');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -210,7 +210,7 @@ class TeamService {
         throw Exception('Error al eliminar equipo');
       }
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -224,7 +224,7 @@ class TeamService {
       }
       throw Exception('Error al obtener equipos por deporte');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -238,7 +238,7 @@ class TeamService {
       }
       throw Exception('Error al obtener equipos de fútbol');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -257,7 +257,7 @@ class TeamService {
       }
       throw Exception('Error al buscar o crear equipo');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 

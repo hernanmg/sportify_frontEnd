@@ -1,5 +1,4 @@
 ﻿import 'package:flutter/material.dart';
-import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:sportify_amateur/core/services/auth_storage_services.dart';
 import 'package:sportify_amateur/core/services/event_expenses_service.dart';
 import 'package:sportify_amateur/core/utils/user_capabilities.dart';
@@ -342,7 +341,6 @@ class _SocialEventExpensesScreenState extends State<SocialEventExpensesScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Gastos del evento'),
-        backgroundColor: Colors.deepPurple.shade700,
         actions: [
           IconButton(icon: const Icon(Icons.refresh), onPressed: _reload),
         ],

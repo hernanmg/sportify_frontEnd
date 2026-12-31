@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:sportify_amateur/core/services/account_service.dart';
 import 'package:sportify_amateur/core/services/auth_storage_services.dart';
@@ -90,8 +91,6 @@ class _SecurityScreenState extends State<SecurityScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Seguridad'),
-        backgroundColor: Colors.orange,
-        elevation: 0,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16),
@@ -103,12 +102,9 @@ class _SecurityScreenState extends State<SecurityScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Colors.orange.shade600, Colors.orange.shade400],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
+                color: KeepSyncColors.ink2,
                 borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: KeepSyncColors.borderDark),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -117,16 +113,18 @@ class _SecurityScreenState extends State<SecurityScreen> {
                     children: [
                       Icon(
                         Icons.security,
-                        color: Colors.white,
+                        color: KeepSyncColors.volt,
                         size: 28,
                       ),
                       SizedBox(width: 12),
-                      Text(
-                        'Configuración de Seguridad',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 20,
-                          fontWeight: FontWeight.bold,
+                      Expanded(
+                        child: Text(
+                          'Configuración de Seguridad',
+                          style: TextStyle(
+                            color: KeepSyncColors.paper,
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
                       ),
                     ],
@@ -135,7 +133,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
                   Text(
                     'Mantén tu cuenta segura actualizando tu contraseña regularmente',
                     style: TextStyle(
-                      color: Colors.white.withOpacity(0.9),
+                      color: KeepSyncColors.paper.withValues(alpha: 0.9),
                       fontSize: 14,
                     ),
                   ),
@@ -171,9 +169,12 @@ class _SecurityScreenState extends State<SecurityScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Row(
+              Row(
                 children: [
-                  Icon(Icons.lock_outline, color: Colors.orange),
+                  Icon(
+                    Icons.lock_outline,
+                    color: Theme.of(context).colorScheme.secondary,
+                  ),
                   SizedBox(width: 8),
                   Text(
                     'Cambiar Contraseña',
@@ -291,7 +292,6 @@ class _SecurityScreenState extends State<SecurityScreen> {
                 child: ElevatedButton(
                   onPressed: _isLoading ? null : _changePassword,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.orange,
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -302,7 +302,6 @@ class _SecurityScreenState extends State<SecurityScreen> {
                           width: 20,
                           height: 20,
                           child: CircularProgressIndicator(
-                            color: Colors.white,
                             strokeWidth: 2,
                           ),
                         )
@@ -329,9 +328,12 @@ class _SecurityScreenState extends State<SecurityScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
-                Icon(Icons.shield_outlined, color: Colors.blue),
+                Icon(
+                  Icons.shield_outlined,
+                  color: Theme.of(context).colorScheme.secondary,
+                ),
                 SizedBox(width: 8),
                 Text(
                   'Configuraciones de Seguridad',
@@ -345,7 +347,10 @@ class _SecurityScreenState extends State<SecurityScreen> {
             const SizedBox(height: 16),
             if (_biometricSupported)
               SwitchListTile(
-                secondary: const Icon(Icons.fingerprint, color: Colors.blue),
+                secondary: Icon(
+                  Icons.fingerprint,
+                  color: Theme.of(context).colorScheme.secondary,
+                ),
                 title: Text('Desbloqueo con $_biometricLabel'),
                 subtitle: const Text(
                   'Entrá más rápido sin escribir la contraseña en este dispositivo',
@@ -355,26 +360,23 @@ class _SecurityScreenState extends State<SecurityScreen> {
               )
             else
               ListTile(
-                leading: const Icon(Icons.fingerprint, color: Colors.grey),
+                leading: Icon(
+                  Icons.fingerprint,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
                 title: const Text('Desbloqueo biométrico'),
                 subtitle: const Text(
                   'No disponible en este teléfono (sin huella ni Face ID). '
                   'Usá email y contraseña.',
                 ),
-                trailing: Chip(
-                  label: const Text('N/D', style: TextStyle(fontSize: 12)),
-                  backgroundColor: Colors.grey[200],
-                ),
+                trailing: const _StatusChip(label: 'N/D'),
               ),
             const Divider(height: 8),
-            ListTile(
-              leading: const Icon(Icons.verified_user, color: Colors.grey),
-              title: const Text('Verificación en dos pasos'),
-              subtitle: const Text('Agrega una capa extra de seguridad'),
-              trailing: Chip(
-                label: const Text('Próximamente', style: TextStyle(fontSize: 12)),
-                backgroundColor: Colors.grey[200],
-              ),
+            const ListTile(
+              leading: Icon(Icons.verified_user),
+              title: Text('Verificación en dos pasos'),
+              subtitle: Text('Agrega una capa extra de seguridad'),
+              trailing: _StatusChip(label: 'Próximamente'),
             ),
           ],
         ),
@@ -389,9 +391,9 @@ class _SecurityScreenState extends State<SecurityScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
-                Icon(Icons.logout, color: Colors.red),
+                Icon(Icons.logout, color: Theme.of(context).colorScheme.error),
                 SizedBox(width: 8),
                 Text(
                   'Acciones de Cuenta',
@@ -404,17 +406,23 @@ class _SecurityScreenState extends State<SecurityScreen> {
             ),
             const SizedBox(height: 16),
             ListTile(
-              leading: const Icon(Icons.logout, color: Colors.orange),
+              leading: Icon(
+                Icons.logout,
+                color: Theme.of(context).colorScheme.secondary,
+              ),
               title: const Text('Cerrar sesión'),
               subtitle: const Text('Salís de tu cuenta en este dispositivo'),
               onTap: _confirmLogout,
             ),
             const Divider(),
             ListTile(
-              leading: const Icon(Icons.delete_forever, color: Colors.red),
-              title: const Text(
+              leading: Icon(
+                Icons.delete_forever,
+                color: Theme.of(context).colorScheme.error,
+              ),
+              title: Text(
                 'Eliminar cuenta',
-                style: TextStyle(color: Colors.red),
+                style: TextStyle(color: Theme.of(context).colorScheme.error),
               ),
               subtitle: const Text('Esta acción no se puede deshacer'),
               onTap: _showDeleteAccountDialog,
@@ -453,7 +461,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
       setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.toString().replaceFirst('Exception: ', '')),
+          content: Text(ApiErrorMessages.from(e).replaceFirst('Exception: ', '')),
           backgroundColor: KeepSyncColors.flare,
         ),
       );
@@ -473,7 +481,6 @@ class _SecurityScreenState extends State<SecurityScreen> {
           ),
           ElevatedButton(
             onPressed: () => Navigator.pop(ctx, true),
-            style: ElevatedButton.styleFrom(backgroundColor: Colors.orange),
             child: const Text('Cerrar sesión'),
           ),
         ],
@@ -491,9 +498,9 @@ class _SecurityScreenState extends State<SecurityScreen> {
       context: context,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setDialogState) => AlertDialog(
-          title: const Text(
+          title: Text(
             'Eliminar cuenta',
-            style: TextStyle(color: Colors.red),
+            style: TextStyle(color: Theme.of(ctx).colorScheme.error),
           ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
@@ -558,7 +565,7 @@ class _SecurityScreenState extends State<SecurityScreen> {
       setState(() => _isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(e.toString().replaceFirst('Exception: ', '')),
+          content: Text(ApiErrorMessages.from(e).replaceFirst('Exception: ', '')),
           backgroundColor: KeepSyncColors.flare,
         ),
       );
@@ -571,5 +578,32 @@ class _SecurityScreenState extends State<SecurityScreen> {
     _newPasswordController.dispose();
     _confirmPasswordController.dispose();
     super.dispose();
+  }
+}
+
+class _StatusChip extends StatelessWidget {
+  final String label;
+
+  const _StatusChip({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: scheme.outline),
+      ),
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w600,
+          color: scheme.onSurface,
+        ),
+      ),
+    );
   }
 }

@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:sportify_amateur/core/services/permission_service.dart';
 import 'package:sportify_amateur/models/permission.dart';
@@ -36,7 +37,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error al cargar permisos: $e'),
+            content: Text('Error al cargar permisos: ${ApiErrorMessages.from(e)}'),
             backgroundColor: KeepSyncColors.flare,
           ),
         );
@@ -84,7 +85,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Error al crear permiso: $e'),
+              content: Text('Error al crear permiso: ${ApiErrorMessages.from(e)}'),
               backgroundColor: KeepSyncColors.flare,
             ),
           );
@@ -119,7 +120,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Error al actualizar permiso: $e'),
+              content: Text('Error al actualizar permiso: ${ApiErrorMessages.from(e)}'),
               backgroundColor: KeepSyncColors.flare,
             ),
           );
@@ -168,7 +169,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Error al eliminar permiso: $e'),
+              content: Text('Error al eliminar permiso: ${ApiErrorMessages.from(e)}'),
               backgroundColor: KeepSyncColors.flare,
             ),
           );
@@ -351,7 +352,6 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Gestión de Permisos'),
-        backgroundColor: Colors.purple,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -365,14 +365,9 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             child: TextField(
-              decoration: InputDecoration(
+              decoration: const InputDecoration(
                 hintText: 'Buscar permisos...',
-                prefixIcon: const Icon(Icons.search),
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                filled: true,
-                fillColor: Colors.grey[100],
+                prefixIcon: Icon(Icons.search),
               ),
               onChanged: (value) {
                 setState(() {
@@ -426,8 +421,7 @@ class _PermissionsScreenState extends State<PermissionsScreen> {
       ),
       floatingActionButton: FloatingActionButton(
         onPressed: _createPermission,
-        backgroundColor: Colors.purple,
-        child: const Icon(Icons.add, color: Colors.white),
+        child: const Icon(Icons.add),
       ),
     );
   }

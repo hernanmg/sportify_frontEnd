@@ -15,7 +15,7 @@ class TeamBrandedAppOverlay extends StatelessWidget {
         if (child != null) child!,
         const IgnorePointer(
           child: Center(
-            child: TeamBrandingBackdrop(size: 280, opacity: 0.11),
+            child: TeamBrandingBackdrop(size: 280, opacity: 0.04),
           ),
         ),
       ],

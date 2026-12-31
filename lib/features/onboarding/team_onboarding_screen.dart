@@ -184,14 +184,13 @@ class _TeamOnboardingScreenState extends State<TeamOnboardingScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Onboarding del equipo'),
-        backgroundColor: Colors.teal,
       ),
       body: Column(
         children: [
           LinearProgressIndicator(
             value: (_step + 1) / 3,
-            backgroundColor: Colors.teal.shade100,
-            color: Colors.teal,
+            backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
+            color: Theme.of(context).colorScheme.primary,
           ),
           Padding(
             padding: const EdgeInsets.all(16),

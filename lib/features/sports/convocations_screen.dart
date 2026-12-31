@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:provider/provider.dart';
 import 'package:intl/intl.dart';
@@ -14,6 +15,8 @@ import 'package:sportify_amateur/widgets/empty_state_hint.dart';
 import 'package:sportify_amateur/widgets/player_avatar.dart';
 import 'package:sportify_amateur/models/player_eligibility.dart';
 import 'package:sportify_amateur/models/sport_event.dart';
+import 'package:sportify_amateur/models/event_location.dart';
+import 'package:sportify_amateur/widgets/event_location_display.dart';
 
 class ConvocationsScreen extends StatefulWidget {
   const ConvocationsScreen({super.key});
@@ -82,7 +85,7 @@ class ConvocationsScreenState extends State<ConvocationsScreen> {
       if (mounted) {
         setState(() => _loading = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: KeepSyncColors.flare),
+          SnackBar(content: Text(ApiErrorMessages.from(e)), backgroundColor: KeepSyncColors.flare),
         );
       }
     }
@@ -172,7 +175,7 @@ class ConvocationsScreenState extends State<ConvocationsScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: KeepSyncColors.flare),
+          SnackBar(content: Text(ApiErrorMessages.from(e)), backgroundColor: KeepSyncColors.flare),
         );
       }
       await _load();
@@ -194,7 +197,7 @@ class ConvocationsScreenState extends State<ConvocationsScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: KeepSyncColors.flare),
+          SnackBar(content: Text(ApiErrorMessages.from(e)), backgroundColor: KeepSyncColors.flare),
         );
       }
     }
@@ -315,7 +318,7 @@ class ConvocationsScreenState extends State<ConvocationsScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: KeepSyncColors.flare),
+          SnackBar(content: Text(ApiErrorMessages.from(e)), backgroundColor: KeepSyncColors.flare),
         );
       }
     }
@@ -338,7 +341,7 @@ class ConvocationsScreenState extends State<ConvocationsScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: KeepSyncColors.flare),
+          SnackBar(content: Text(ApiErrorMessages.from(e)), backgroundColor: KeepSyncColors.flare),
         );
       }
     }
@@ -406,7 +409,7 @@ class ConvocationsScreenState extends State<ConvocationsScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
+          SnackBar(content: Text(ApiErrorMessages.from(e))),
         );
       }
     }
@@ -605,8 +608,19 @@ class ConvocationsScreenState extends State<ConvocationsScreen> {
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
-                                        if (c.location != null)
-                                          Text('📍 ${c.location}'),
+                                        if (c.location != null ||
+                                            c.locationLat != null ||
+                                            (c.locationUrl != null &&
+                                                c.locationUrl!.isNotEmpty))
+                                          EventLocationDisplay(
+                                            compact: true,
+                                            location: EventLocationValue.fromEvent(
+                                              location: c.location,
+                                              locationLat: c.locationLat,
+                                              locationLng: c.locationLng,
+                                              locationUrl: c.locationUrl,
+                                            ),
+                                          ),
                                         if (c.courtNumber != null)
                                           Text('Cancha ${c.courtNumber}'),
                                         const SizedBox(height: 8),
@@ -728,7 +742,7 @@ class ConvocationsScreenState extends State<ConvocationsScreen> {
                                                       ).showSnackBar(
                                                         SnackBar(
                                                           content: Text(
-                                                            'PDF: $e',
+                                                            'PDF: ${ApiErrorMessages.from(e)}',
                                                           ),
                                                         ),
                                                       );

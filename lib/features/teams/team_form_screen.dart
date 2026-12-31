@@ -1,4 +1,5 @@
-﻿import 'dart:convert';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
@@ -140,7 +141,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
         await _loadCategories();
       }
     } catch (e) {
-      _showError('Error al cargar deportes: $e');
+      _showError('Error al cargar deportes: ${ApiErrorMessages.from(e)}');
     } finally {
       setState(() => _isLoadingSports = false);
     }
@@ -174,7 +175,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
         }
       });
     } catch (e) {
-      _showError('Error al cargar categorías: $e');
+      _showError('Error al cargar categorías: ${ApiErrorMessages.from(e)}');
     } finally {
       setState(() => _isLoadingCategories = false);
     }
@@ -241,7 +242,7 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
         Navigator.pop(context, savedTeam);
       }
     } catch (e) {
-      _showError('Error al guardar equipo: $e');
+      _showError('Error al guardar equipo: ${ApiErrorMessages.from(e)}');
     } finally {
       setState(() => _isLoading = false);
     }
@@ -273,12 +274,8 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
         args?['isFromOnboarding'] ?? widget.isFromOnboarding;
 
     return Scaffold(
-      backgroundColor: Colors.grey[50],
       appBar: AppBar(
         title: Text(widget.team == null ? 'Crear Equipo' : 'Editar Equipo'),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black87,
-        elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.pop(context),
@@ -300,22 +297,23 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
                       padding: const EdgeInsets.all(20),
                       margin: const EdgeInsets.only(bottom: 24),
                       decoration: BoxDecoration(
-                        gradient: LinearGradient(
-                          colors: [Colors.blue.shade50, Colors.blue.shade100],
-                        ),
+                        color: Theme.of(context).colorScheme.secondaryContainer,
                         borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: Theme.of(context).colorScheme.outline,
+                        ),
                       ),
                       child: Row(
                         children: [
                           Container(
                             padding: const EdgeInsets.all(12),
                             decoration: BoxDecoration(
-                              color: Colors.blue,
+                              color: Theme.of(context).colorScheme.secondary,
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.groups,
-                              color: Colors.white,
+                              color: Theme.of(context).colorScheme.onSecondary,
                               size: 24,
                             ),
                           ),
@@ -328,10 +326,12 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
                                   widget.team == null
                                       ? 'Nuevo Equipo'
                                       : 'Editar Equipo',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
-                                    color: Colors.black87,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSecondaryContainer,
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -341,7 +341,9 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
                                       : 'Configura la información del equipo',
                                   style: TextStyle(
                                     fontSize: 14,
-                                    color: Colors.grey[600],
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .onSecondaryContainer,
                                   ),
                                 ),
                               ],
@@ -489,20 +491,6 @@ class _TeamFormScreenState extends State<TeamFormScreen> {
         labelText: label,
         hintText: hintText,
         prefixIcon: Icon(icon, size: 20),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey[300]!),
-        ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey[300]!),
-        ),
-        focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Colors.blue, width: 2),
-        ),
-        filled: true,
-        fillColor: Colors.white,
         contentPadding:
             const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       ),

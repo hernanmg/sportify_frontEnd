@@ -1,6 +1,10 @@
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
 import 'package:flutter/material.dart';
-import 'package:sportify_amateur/core/services/convocations_service.dart';
+import 'package:sportify_amateur/core/services/auth_storage_services.dart';
 import 'package:sportify_amateur/core/services/notification_service.dart';
+import 'package:sportify_amateur/core/services/sport_events_service.dart';
+import 'package:sportify_amateur/models/sport_event.dart';
+import 'package:sportify_amateur/widgets/participation_response_actions.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:sportify_amateur/features/sports/sports_management_args.dart';
 import 'package:sportify_amateur/models/notification.dart';
@@ -75,7 +79,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error al cargar notificaciones: $e'),
+            content: Text('Error al cargar notificaciones: ${ApiErrorMessages.from(e)}'),
             backgroundColor: KeepSyncColors.flare,
           ),
         );
@@ -124,7 +128,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Error al marcar como leída: $e'),
+              content: Text('Error al marcar como leída: ${ApiErrorMessages.from(e)}'),
               backgroundColor: KeepSyncColors.flare,
             ),
           );
@@ -170,7 +174,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error al eliminar: $e'),
+            content: Text('Error al eliminar: ${ApiErrorMessages.from(e)}'),
             backgroundColor: KeepSyncColors.flare,
           ),
         );
@@ -195,7 +199,7 @@ class _NotificationsScreenState extends State<NotificationsScreen>
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: $e'),
+            content: Text(ApiErrorMessages.from(e)),
             backgroundColor: KeepSyncColors.flare,
           ),
         );
@@ -600,10 +604,49 @@ class NotificationDetailSheet extends StatefulWidget {
 }
 
 class _NotificationDetailSheetState extends State<NotificationDetailSheet> {
-  final _convocationsService = ConvocationsService();
-  bool _responding = false;
+  final _eventsService = SportEventsService();
+  SportEvent? _event;
+  String? _status;
+  bool _loadingEvent = false;
 
   NotificationModel get notification => widget.notification;
+
+  @override
+  void initState() {
+    super.initState();
+    if (notification.isConvocationResponse &&
+        notification.convocationEventId != null) {
+      _loadEvent();
+    }
+  }
+
+  Future<void> _loadEvent() async {
+    final eventId = notification.convocationEventId;
+    if (eventId == null) return;
+    setState(() => _loadingEvent = true);
+    try {
+      final event = await _eventsService.getEventById(eventId);
+      final userIdStr = await AuthStorageService().getUserId();
+      final userId = int.tryParse(userIdStr ?? '');
+      String? status = event.myParticipationStatus;
+      if (status == null && userId != null) {
+        for (final p in event.participants) {
+          if (p.userId == userId) {
+            status = p.status.value;
+            break;
+          }
+        }
+      }
+      if (!mounted) return;
+      setState(() {
+        _event = event;
+        _status = status;
+        _loadingEvent = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => _loadingEvent = false);
+    }
+  }
 
   void _openPlayerStatus() {
     Navigator.pop(context);
@@ -625,39 +668,6 @@ class _NotificationDetailSheetState extends State<NotificationDetailSheet> {
       '/sports/post-match',
       arguments: {'eventId': id},
     );
-  }
-
-  Future<void> _respond(bool confirm) async {
-    final eventId = notification.convocationEventId;
-    if (eventId == null) return;
-    setState(() => _responding = true);
-    try {
-      if (confirm) {
-        await _convocationsService.confirmParticipation(eventId);
-      } else {
-        await _convocationsService.declineParticipation(eventId);
-      }
-      if (mounted) {
-        Navigator.pop(context);
-        widget.onResponse?.call();
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              confirm ? 'Asistencia confirmada' : 'Participación rechazada',
-            ),
-            backgroundColor: confirm ? Colors.green : Colors.orange,
-          ),
-        );
-      }
-    } catch (e) {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: Colors.red),
-        );
-      }
-    } finally {
-      if (mounted) setState(() => _responding = false);
-    }
   }
 
   @override
@@ -762,31 +772,18 @@ class _NotificationDetailSheetState extends State<NotificationDetailSheet> {
               style: TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: FilledButton.icon(
-                    onPressed: _responding ? null : () => _respond(true),
-                    icon: _responding
-                        ? const SizedBox(
-                            width: 16,
-                            height: 16,
-                            child: CircularProgressIndicator(strokeWidth: 2),
-                          )
-                        : const Icon(Icons.check),
-                    label: const Text('Confirmar'),
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: OutlinedButton.icon(
-                    onPressed: _responding ? null : () => _respond(false),
-                    icon: const Icon(Icons.close),
-                    label: const Text('No puedo'),
-                  ),
-                ),
-              ],
-            ),
+            if (_loadingEvent)
+              const Center(child: CircularProgressIndicator())
+            else if (_event != null)
+              ParticipationResponseActions(
+                event: _event!,
+                status: _status,
+                useConvocationApi: true,
+                onChanged: () {
+                  widget.onResponse?.call();
+                  _loadEvent();
+                },
+              ),
           ],
           const SizedBox(height: 16),
         ],

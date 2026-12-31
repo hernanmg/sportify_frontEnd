@@ -1,4 +1,6 @@
-﻿import 'package:flutter/material.dart';
+import 'package:sportify_amateur/widgets/error_state_view.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:sportify_amateur/core/services/finance_service.dart';
 import 'package:sportify_amateur/features/finance/finance_export_helper.dart';
@@ -92,7 +94,7 @@ class LedgerTabState extends State<LedgerTab> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('No se pudo exportar: $e')),
+        SnackBar(content: Text('No se pudo exportar: ${ApiErrorMessages.from(e)}')),
       );
     }
   }
@@ -108,16 +110,7 @@ class LedgerTabState extends State<LedgerTab> {
     }
 
     if (_error != null) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(_error!, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            ElevatedButton(onPressed: reload, child: const Text('Reintentar')),
-          ],
-        ),
-      );
+      return ErrorStateView(error: _error, onRetry: reload);
     }
 
     final items = _filtered;

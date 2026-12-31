@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:sportify_amateur/core/common/dio_client.dart';
 import 'package:sportify_amateur/core/navigation/app_navigator.dart';
+import 'package:sportify_amateur/core/services/notification_service.dart';
 import 'package:sportify_amateur/core/services/push_registration_service.dart';
 import 'package:sportify_amateur/firebase_background.dart';
 import 'package:sportify_amateur/firebase_options.dart';
@@ -60,6 +61,10 @@ void main() async {
     options: DefaultFirebaseOptions.currentPlatform,
   );
   DioClient.initialize();
+  DioClient.onSessionExpired = () {
+    NotificationService().disconnectOnLogout();
+    AppNavigator.goToLoginSessionExpired();
+  };
   await initializeDateFormatting('es');
   // FCM: no debe bloquear el arranque si no hay sesión o el JWT expiró.
   try {

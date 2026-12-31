@@ -1,4 +1,6 @@
-﻿import 'package:flutter/material.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:flutter/material.dart';
+import 'package:sportify_amateur/widgets/error_state_view.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:provider/provider.dart';
 import 'package:sportify_amateur/core/common/team_branding_provider.dart';
@@ -21,6 +23,7 @@ class TeamsListTabState extends State<TeamsListTab> {
   List<Team> _filteredTeams = [];
   Set<int> _myTeamIds = {};
   bool _isLoading = true;
+  Object? _error;
   bool _isPlatformAdmin = false;
   String _searchQuery = '';
 
@@ -33,7 +36,10 @@ class TeamsListTabState extends State<TeamsListTab> {
   Future<void> reload() => _loadTeams();
 
   Future<void> _loadTeams() async {
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _error = null;
+    });
     try {
       final role = await AuthStorageService().getRole();
       final myTeams = await _teamService.getMyTeams();
@@ -47,15 +53,11 @@ class TeamsListTabState extends State<TeamsListTab> {
         _isLoading = false;
       });
     } catch (e) {
-      setState(() => _isLoading = false);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text('Error al cargar equipos: $e'),
-            backgroundColor: KeepSyncColors.flare,
-          ),
-        );
-      }
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _error = e;
+      });
     }
   }
 
@@ -166,7 +168,7 @@ class TeamsListTabState extends State<TeamsListTab> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Error al eliminar: $e'),
+              content: Text('Error al eliminar: ${ApiErrorMessages.from(e)}'),
               backgroundColor: KeepSyncColors.flare,
             ),
           );
@@ -184,20 +186,14 @@ class TeamsListTabState extends State<TeamsListTab> {
       children: [
         Container(
           padding: const EdgeInsets.all(16),
-          color: Colors.blue.shade50,
+          color: Theme.of(context).colorScheme.surfaceContainerHighest,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               TextField(
-                decoration: InputDecoration(
+                decoration: const InputDecoration(
                   hintText: 'Buscar equipos...',
-                  prefixIcon: const Icon(Icons.search),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
-                    borderSide: BorderSide.none,
-                  ),
-                  filled: true,
-                  fillColor: Colors.white,
+                  prefixIcon: Icon(Icons.search),
                 ),
                 onChanged: _filterTeams,
               ),
@@ -205,7 +201,10 @@ class TeamsListTabState extends State<TeamsListTab> {
                 const SizedBox(height: 8),
                 Text(
                   'Si creaste un equipo y no aparece en Inicio, usá ⋮ → Asignarme como encargado.',
-                  style: TextStyle(fontSize: 12, color: Colors.blue.shade900),
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
+                  ),
                 ),
               ],
             ],
@@ -214,7 +213,13 @@ class TeamsListTabState extends State<TeamsListTab> {
         Expanded(
           child: _isLoading
               ? const Center(child: CircularProgressIndicator())
-              : _filteredTeams.isEmpty
+              : _error != null
+                  ? ErrorStateView(
+                      title: 'No pudimos cargar los equipos',
+                      error: _error,
+                      onRetry: _loadTeams,
+                    )
+                  : _filteredTeams.isEmpty
                   ? Center(
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,

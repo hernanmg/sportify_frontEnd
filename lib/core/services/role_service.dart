@@ -1,3 +1,4 @@
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/common/dio_client.dart';
@@ -15,7 +16,7 @@ class RoleService {
       }
       throw Exception('Error al obtener roles');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -25,7 +26,7 @@ class RoleService {
       final allRoles = await getAllRoles();
       return allRoles.where((role) => role.name != 'super_admin').toList();
     } catch (e) {
-      throw Exception('Error al obtener roles disponibles: $e');
+      throw AppException.from(e, fallback: 'Error al obtener roles disponibles. Intentá de nuevo.');
     }
   }
 
@@ -37,7 +38,7 @@ class RoleService {
           .where((role) => role.name == 'team_captain' || role.name == 'player')
           .toList();
     } catch (e) {
-      throw Exception('Error al obtener roles de equipo: $e');
+      throw AppException.from(e, fallback: 'Error al obtener roles de equipo. Intentá de nuevo.');
     }
   }
 
@@ -50,7 +51,7 @@ class RoleService {
       }
       throw Exception('Error al obtener rol');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -147,7 +148,7 @@ class RoleService {
       }
       throw Exception('Error al crear el rol');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -160,7 +161,7 @@ class RoleService {
       }
       throw Exception('Error al actualizar el rol');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -171,7 +172,7 @@ class RoleService {
         throw Exception('Error al eliminar el rol');
       }
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -185,7 +186,7 @@ class RoleService {
         throw Exception('Error al asignar permiso al rol');
       }
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -197,7 +198,7 @@ class RoleService {
         throw Exception('Error al remover permiso del rol');
       }
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -213,7 +214,7 @@ class RoleService {
       }
       throw Exception('Error al actualizar permisos del rol');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -226,7 +227,7 @@ class RoleService {
       }
       throw Exception('Error al cargar rol con permisos');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 

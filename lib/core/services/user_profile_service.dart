@@ -1,3 +1,4 @@
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
 import 'package:dio/dio.dart';
 import 'package:sportify_amateur/core/common/dio_client.dart';
 import 'package:sportify_amateur/models/user_profile.dart';
@@ -5,22 +6,7 @@ import 'package:sportify_amateur/models/user_profile.dart';
 class UserProfileService {
   final Dio _dio = DioClient.instance;
 
-  static String errorMessage(Object error) {
-    if (error is DioException) {
-      final data = error.response?.data;
-      if (data is Map && data['message'] != null) {
-        final message = data['message'];
-        if (message is List) {
-          return message.map((e) => e.toString()).join('\n');
-        }
-        return message.toString();
-      }
-      if (error.response?.statusCode == 403) {
-        return 'No tenés permiso para esta acción.';
-      }
-    }
-    return error.toString();
-  }
+  static String errorMessage(Object error) => ApiErrorMessages.from(error);
 
   Future<UserProfile> getProfile() async {
     try {
@@ -33,7 +19,7 @@ class UserProfileService {
     } on DioException {
       rethrow;
     } catch (e) {
-      throw Exception('Error al obtener perfil: $e');
+      throw AppException.from(e, fallback: 'Error al obtener perfil. Intentá de nuevo.');
     }
   }
 
@@ -48,7 +34,46 @@ class UserProfileService {
     } on DioException {
       rethrow;
     } catch (e) {
-      throw Exception('Error al actualizar perfil: $e');
+      throw AppException.from(e, fallback: 'Error al actualizar perfil. Intentá de nuevo.');
+    }
+  }
+
+  Future<String?> updateAvatar(String image) async {
+    try {
+      final response = await _dio.put(
+        '/users/profile/avatar',
+        data: {'image': image},
+      );
+      if (response.statusCode == 200) {
+        final data = Map<String, dynamic>.from(response.data as Map);
+        final url = data['avatarUrl']?.toString().trim();
+        return (url == null || url.isEmpty) ? null : url;
+      }
+      throw Exception('Error al actualizar la foto');
+    } on DioException {
+      rethrow;
+    } catch (e) {
+      throw AppException.from(
+        e,
+        fallback: 'Error al actualizar la foto. Intentá de nuevo.',
+      );
+    }
+  }
+
+  Future<void> removeAvatar() async {
+    try {
+      final response = await _dio.delete('/users/profile/avatar');
+      if (response.statusCode == 200 || response.statusCode == 204) {
+        return;
+      }
+      throw Exception('Error al quitar la foto');
+    } on DioException {
+      rethrow;
+    } catch (e) {
+      throw AppException.from(
+        e,
+        fallback: 'Error al quitar la foto. Intentá de nuevo.',
+      );
     }
   }
 
@@ -64,7 +89,7 @@ class UserProfileService {
       }
       throw Exception('Error al obtener progreso del perfil');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 

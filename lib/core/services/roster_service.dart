@@ -18,7 +18,7 @@ class RosterService {
       }
       throw Exception('Error al obtener lista de buena fe');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -43,7 +43,7 @@ class RosterService {
       }
       throw Exception('Error al obtener roster del equipo');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -61,7 +61,7 @@ class RosterService {
       }
       throw Exception('Error al obtener jugadores habilitados');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -78,7 +78,7 @@ class RosterService {
       }
       throw Exception('Error al obtener números disponibles');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -92,7 +92,7 @@ class RosterService {
       }
       throw Exception('Error al obtener roster por temporada');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -106,7 +106,7 @@ class RosterService {
       }
       throw Exception('Error al obtener registro de roster');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -122,7 +122,7 @@ class RosterService {
     } on DioException catch (e) {
       throw Exception(errorMessage(e));
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -137,7 +137,7 @@ class RosterService {
       }
       throw Exception('Error al actualizar registro de roster');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -156,7 +156,7 @@ class RosterService {
     } on DioException catch (e) {
       throw Exception(errorMessage(e));
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -172,7 +172,7 @@ class RosterService {
       }
       throw Exception('Error al actualizar estado médico');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -184,7 +184,7 @@ class RosterService {
         throw Exception('Error al eliminar registro de roster');
       }
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 

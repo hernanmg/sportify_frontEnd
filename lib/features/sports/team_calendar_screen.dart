@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
@@ -111,7 +112,7 @@ class _TeamCalendarScreenState extends State<TeamCalendarScreen> {
       if (!mounted) return;
       setState(() {
         _loadingTeams = false;
-        _error = e.toString();
+        _error = ApiErrorMessages.from(e);
       });
     }
   }
@@ -156,7 +157,7 @@ class _TeamCalendarScreenState extends State<TeamCalendarScreen> {
       if (!mounted) return;
       setState(() {
         _loadingCalendar = false;
-        _error = e.toString();
+        _error = ApiErrorMessages.from(e);
       });
     }
   }
@@ -326,7 +327,7 @@ class _TeamCalendarScreenState extends State<TeamCalendarScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('No se pudo abrir el evento: $e')),
+        SnackBar(content: Text('No se pudo abrir el evento: ${ApiErrorMessages.from(e)}')),
       );
     }
   }

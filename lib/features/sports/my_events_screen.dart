@@ -1,5 +1,5 @@
-﻿import 'package:flutter/material.dart';
-import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/services/auth_storage_services.dart';
 import 'package:sportify_amateur/core/services/sport_events_service.dart';
 import 'package:sportify_amateur/core/utils/user_capabilities.dart';
@@ -8,7 +8,10 @@ import 'package:sportify_amateur/features/sports/social_event_expenses_screen.da
 import 'package:sportify_amateur/features/sports/event_form_screen.dart';
 import 'package:sportify_amateur/features/sports/team_calendar_screen.dart';
 import 'package:sportify_amateur/models/sport_event.dart';
+import 'package:sportify_amateur/models/event_location.dart';
 import 'package:sportify_amateur/widgets/empty_state_hint.dart';
+import 'package:sportify_amateur/widgets/event_location_display.dart';
+import 'package:sportify_amateur/widgets/participation_response_actions.dart';
 
 class MyEventsScreen extends StatefulWidget {
   const MyEventsScreen({super.key});
@@ -22,7 +25,6 @@ class _MyEventsScreenState extends State<MyEventsScreen> {
   List<SportEvent> _events = [];
   bool _loading = true;
   String? _error;
-  int? _userId;
   String? _userRole;
 
   @override
@@ -55,8 +57,6 @@ class _MyEventsScreenState extends State<MyEventsScreen> {
       _error = null;
     });
     try {
-      final userIdStr = await AuthStorageService().getUserId();
-      _userId = userIdStr != null ? int.tryParse(userIdStr) : null;
       final events = await _eventsService.getMyEvents();
       if (!mounted) return;
       setState(() {
@@ -66,34 +66,9 @@ class _MyEventsScreenState extends State<MyEventsScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = e.toString();
+        _error = ApiErrorMessages.from(e);
         _loading = false;
       });
-    }
-  }
-
-  Future<void> _respond(SportEvent event, String status) async {
-    if (_userId == null) return;
-    try {
-      await _eventsService.updateParticipantResponse(
-        event.id,
-        _userId!,
-        status,
-      );
-      await _load();
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            status == 'confirmed' ? 'Asistencia confirmada' : 'Invitación rechazada',
-          ),
-        ),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e'), backgroundColor: KeepSyncColors.flare),
-      );
     }
   }
 
@@ -191,9 +166,6 @@ class _MyEventsScreenState extends State<MyEventsScreen> {
                         itemBuilder: (context, index) {
                           final event = _events[index];
                           final status = event.myParticipationStatus;
-                          final isPending = status == 'pending' ||
-                              status == 'no_response' ||
-                              status == null;
 
                           return Card(
                             margin: const EdgeInsets.only(bottom: 10),
@@ -215,35 +187,37 @@ class _MyEventsScreenState extends State<MyEventsScreen> {
                                   trailing: _statusChip(context, status),
                                   onTap: () => _openEvent(event),
                                 ),
-                                if (isPending) ...[
-                                  const Divider(height: 1),
+                                if (event.location != null &&
+                                    event.location!.trim().isNotEmpty)
                                   Padding(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 8,
-                                      vertical: 4,
+                                    padding: const EdgeInsets.fromLTRB(
+                                      16,
+                                      0,
+                                      16,
+                                      4,
                                     ),
-                                    child: Row(
-                                      children: [
-                                        Expanded(
-                                          child: TextButton.icon(
-                                            onPressed: () =>
-                                                _respond(event, 'declined'),
-                                            icon: const Icon(Icons.close),
-                                            label: const Text('No voy'),
-                                          ),
-                                        ),
-                                        Expanded(
-                                          child: FilledButton.icon(
-                                            onPressed: () =>
-                                                _respond(event, 'confirmed'),
-                                            icon: const Icon(Icons.check),
-                                            label: const Text('Confirmo'),
-                                          ),
-                                        ),
-                                      ],
+                                    child: EventLocationDisplay(
+                                      compact: true,
+                                      location: EventLocationValue.fromEvent(
+                                        location: event.location,
+                                        locationLat: event.locationLat,
+                                        locationLng: event.locationLng,
+                                        locationUrl: event.locationUrl,
+                                      ),
                                     ),
                                   ),
-                                ],
+                                const Divider(height: 1),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 8,
+                                    vertical: 4,
+                                  ),
+                                  child: ParticipationResponseActions(
+                                    event: event,
+                                    status: status,
+                                    onChanged: _load,
+                                  ),
+                                ),
                                 if (event.type == SportEventType.social &&
                                     status != 'declined') ...[
                                   Padding(

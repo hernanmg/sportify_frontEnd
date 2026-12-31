@@ -1,3 +1,4 @@
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
 import 'package:dio/dio.dart';
 import 'package:sportify_amateur/core/common/dio_client.dart';
 import 'package:sportify_amateur/core/services/auth_storage_services.dart';
@@ -28,7 +29,7 @@ class SportEventsService {
       }
       throw Exception('Error al obtener eventos');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -41,7 +42,7 @@ class SportEventsService {
       }
       throw Exception('Evento no encontrado');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -54,24 +55,7 @@ class SportEventsService {
       }
       throw Exception('Error al crear evento');
     } catch (e) {
-      if (e is DioException) {
-        if (e.response?.statusCode == 401) {
-          throw Exception(
-              'Tenés que iniciar sesión para crear eventos.');
-        } else if (e.response?.statusCode == 403) {
-          final message = e.response?.data?['message'];
-          throw Exception(
-            message?.toString() ??
-                'No podés crear eventos para este equipo. Verificá que seas miembro del club.',
-          );
-        } else if (e.response?.statusCode == 400) {
-          final message = e.response?.data['message'] ?? 'Datos inválidos';
-          throw Exception('Error en los datos: $message');
-        } else if (e.response?.statusCode == 500) {
-          throw Exception('Error interno del servidor. Intenta nuevamente.');
-        }
-      }
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -97,7 +81,7 @@ class SportEventsService {
           throw Exception(message ?? 'Datos inválidos');
         }
       }
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -121,9 +105,8 @@ class SportEventsService {
         if (e.response?.statusCode == 404) {
           throw Exception('El evento ya no existe');
         }
-        throw Exception(message ?? 'Error al eliminar: ${e.message}');
       }
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -139,7 +122,7 @@ class SportEventsService {
       }
       throw Exception('Error al crear entrenamiento');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -160,7 +143,7 @@ class SportEventsService {
       }
       throw Exception('Error al crear partido');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -174,7 +157,7 @@ class SportEventsService {
       }
       throw Exception('Error al crear evento social');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -191,7 +174,7 @@ class SportEventsService {
       }
       throw Exception('Error al agregar participante');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -209,7 +192,7 @@ class SportEventsService {
       }
       throw Exception('Error al agregar participantes');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -229,7 +212,7 @@ class SportEventsService {
       }
       throw Exception('Error al actualizar respuesta');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -242,7 +225,7 @@ class SportEventsService {
         throw Exception('Error al eliminar participante');
       }
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -262,7 +245,7 @@ class SportEventsService {
       }
       throw Exception('Error al obtener eventos próximos');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -276,7 +259,7 @@ class SportEventsService {
       }
       throw Exception('Error al obtener mis eventos');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -296,7 +279,7 @@ class SportEventsService {
       }
       throw Exception('Error al obtener eventos por fecha');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -315,6 +298,13 @@ class SportEventsService {
     final userIdStr = await AuthStorageService().getUserId();
     final userId = int.parse(userIdStr ?? '0');
     return await updateParticipantResponse(eventId, userId, 'declined',
+        notes: notes);
+  }
+
+  Future<EventParticipant> undoParticipation(int eventId, {String? notes}) async {
+    final userIdStr = await AuthStorageService().getUserId();
+    final userId = int.parse(userIdStr ?? '0');
+    return await updateParticipantResponse(eventId, userId, 'pending',
         notes: notes);
   }
 

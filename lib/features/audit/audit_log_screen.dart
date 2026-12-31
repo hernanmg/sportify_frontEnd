@@ -77,7 +77,6 @@ class _AuditLogScreenState extends State<AuditLogScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Auditoría'),
-        backgroundColor: Colors.blueGrey,
       ),
       body: _teams.isEmpty
           ? const Center(child: Text('No tenés equipos'))

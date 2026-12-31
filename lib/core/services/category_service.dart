@@ -1,3 +1,4 @@
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
 import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:sportify_amateur/core/common/dio_client.dart';
@@ -15,7 +16,7 @@ class CategoryService {
       }
       throw Exception('Error al obtener categorías');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -28,7 +29,7 @@ class CategoryService {
       }
       throw Exception('Error al obtener categorías del deporte');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -41,7 +42,7 @@ class CategoryService {
       }
       throw Exception('Error al obtener categorías de fútbol');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -53,7 +54,7 @@ class CategoryService {
       }
       throw Exception('Categoría no encontrada');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -65,7 +66,7 @@ class CategoryService {
       }
       throw Exception('Error al crear categoría');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -78,7 +79,7 @@ class CategoryService {
       }
       throw Exception('Error al actualizar categoría');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -89,7 +90,7 @@ class CategoryService {
         throw Exception('Error al eliminar categoría');
       }
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -101,7 +102,7 @@ class CategoryService {
       }
       throw Exception('Error al cambiar estado de categoría');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -117,7 +118,7 @@ class CategoryService {
       }
       throw Exception('Error al cargar categorías iniciales');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 }

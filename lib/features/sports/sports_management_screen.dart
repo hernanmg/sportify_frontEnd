@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:sportify_amateur/features/sports/roster_management_screen.dart';
 import 'package:sportify_amateur/features/sports/events_management_screen.dart';
@@ -448,7 +449,7 @@ class _SportsManagementScreenState extends State<SportsManagementScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: $e'),
+            content: Text(ApiErrorMessages.from(e)),
             backgroundColor: KeepSyncColors.flare,
           ),
         );
@@ -486,7 +487,7 @@ class _SportsManagementScreenState extends State<SportsManagementScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Error al enviar recordatorio: $e'),
+              content: Text('Error al enviar recordatorio: ${ApiErrorMessages.from(e)}'),
               backgroundColor: KeepSyncColors.flare,
             ),
           );
@@ -525,7 +526,7 @@ class _SportsManagementScreenState extends State<SportsManagementScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Error al enviar recordatorio: $e'),
+              content: Text('Error al enviar recordatorio: ${ApiErrorMessages.from(e)}'),
               backgroundColor: KeepSyncColors.flare,
             ),
           );
@@ -550,7 +551,7 @@ class _SportsManagementScreenState extends State<SportsManagementScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error al enviar alertas: $e'),
+            content: Text('Error al enviar alertas: ${ApiErrorMessages.from(e)}'),
             backgroundColor: KeepSyncColors.flare,
           ),
         );
@@ -589,7 +590,7 @@ class _SportsManagementScreenState extends State<SportsManagementScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Error al crear evento: $e'),
+              content: Text('Error al crear evento: ${ApiErrorMessages.from(e)}'),
               backgroundColor: KeepSyncColors.flare,
             ),
           );
@@ -639,7 +640,7 @@ class _SportsManagementScreenState extends State<SportsManagementScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('$e'), backgroundColor: KeepSyncColors.flare),
+          SnackBar(content: Text(ApiErrorMessages.from(e)), backgroundColor: KeepSyncColors.flare),
         );
       }
       return null;
@@ -725,7 +726,7 @@ class _SportsManagementScreenState extends State<SportsManagementScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
+          SnackBar(content: Text(ApiErrorMessages.from(e))),
         );
       }
     }

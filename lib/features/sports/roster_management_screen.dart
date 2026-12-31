@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:sportify_amateur/widgets/smooth_header_gradient.dart';
 import 'package:provider/provider.dart';
@@ -13,6 +14,9 @@ import 'package:sportify_amateur/features/sports/roster_form_improved_screen.dar
 import 'package:sportify_amateur/core/utils/category_label.dart';
 import 'package:sportify_amateur/core/utils/user_capabilities.dart';
 import 'package:sportify_amateur/widgets/player_avatar.dart';
+import 'package:sportify_amateur/widgets/error_state_view.dart';
+import 'package:sportify_amateur/core/services/team_captains_service.dart';
+import 'package:sportify_amateur/features/sports/captaincy_widgets.dart';
 
 class RosterManagementScreen extends StatefulWidget {
   final int? teamId;
@@ -43,6 +47,46 @@ class RosterManagementScreenState extends State<RosterManagementScreen> {
   bool _filtersExpanded = false;
   bool _categoryFilterInitialized = false;
   bool _canManageRoster = false;
+  Object? _loadError;
+  final _captainsService = TeamCaptainsService();
+  Map<int, TeamCaptaincy> _captaincy = {};
+
+  Future<void> _loadCaptaincy(Iterable<int> teamIds) async {
+    final entries = await Future.wait(teamIds.toSet().map((id) async {
+      try {
+        return MapEntry(id, await _captainsService.get(id));
+      } catch (e) {
+        debugPrint('Capitanía equipo $id: $e');
+        return null;
+      }
+    }));
+    if (!mounted) return;
+    setState(() {
+      _captaincy = Map.fromEntries(entries.whereType<MapEntry<int, TeamCaptaincy>>());
+    });
+  }
+
+  TeamCaptain? _captainFor(_RosterGroup group) {
+    final p = group.primary;
+    return _captaincy[p.teamId]
+        ?.forPlayer(p.playerId, userId: p.player?.userId);
+  }
+
+  void _openCaptaincy(int teamId, int playerId, String name, bool hasAccount) {
+    final captaincy = _captaincy[teamId];
+    if (captaincy == null) return;
+    showCaptaincySheet(
+      context,
+      teamId: teamId,
+      playerId: playerId,
+      playerName: name,
+      hasAccount: hasAccount,
+      captaincy: captaincy,
+      onChanged: (next) {
+        if (mounted) setState(() => _captaincy[teamId] = next);
+      },
+    );
+  }
 
   @override
   void initState() {
@@ -104,7 +148,10 @@ class RosterManagementScreenState extends State<RosterManagementScreen> {
   }
 
   Future<void> _loadRoster() async {
-    setState(() => _isLoading = true);
+    setState(() {
+      _isLoading = true;
+      _loadError = null;
+    });
     try {
       List<PlayerRoster> roster;
       final teamIds = await _teamIdsToLoad();
@@ -131,10 +178,11 @@ class RosterManagementScreenState extends State<RosterManagementScreen> {
             }
           } catch (e) {
             debugPrint('Roster equipo $teamId: $e');
+            _loadError = e;
             if (mounted) {
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
-                  content: Text('No se pudo cargar plantel (equipo $teamId): $e'),
+                  content: Text('No se pudo cargar el plantel. ${RosterService.errorMessage(e)}'),
                   backgroundColor: KeepSyncColors.flare,
                 ),
               );
@@ -167,31 +215,24 @@ class RosterManagementScreenState extends State<RosterManagementScreen> {
             .length;
         if (visible == 0) nextFilter = 'all';
       }
+      if (!mounted) return;
       setState(() {
         _roster = roster;
         _categoryFilter = nextFilter;
         _isLoading = false;
       });
+      _loadCaptaincy(roster.map((r) => r.teamId));
     } catch (e) {
-      setState(() => _isLoading = false);
+      if (!mounted) return;
+      setState(() {
+        _isLoading = false;
+        _loadError = e;
+      });
+      if (_roster.isEmpty) return;
       print('Error loading roster: $e');
       print('Error type: ${e.runtimeType}');
       if (mounted) {
-        String errorMessage = 'Error desconocido al cargar roster';
-
-        if (e
-            .toString()
-            .contains('type \'Null\' is not a subtype of type \'int\'')) {
-          errorMessage =
-              'Error de datos: algunos campos requeridos están vacíos en la base de datos';
-        } else if (e.toString().contains('FormatException')) {
-          errorMessage = 'Error de formato en los datos recibidos del servidor';
-        } else if (e.toString().contains('404')) {
-          errorMessage = 'No se encontraron datos de roster';
-        } else if (e.toString().contains('403')) {
-          errorMessage =
-              'No tenés permiso para cargar este roster. Probá cerrar sesión y volver a entrar.';
-        }
+        final errorMessage = RosterService.errorMessage(e);
 
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -332,7 +373,7 @@ class RosterManagementScreenState extends State<RosterManagementScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('No se pudieron cargar usuarios: $e'),
+            content: Text('No se pudieron cargar usuarios: ${ApiErrorMessages.from(e)}'),
             backgroundColor: KeepSyncColors.flare,
           ),
         );
@@ -486,7 +527,7 @@ class RosterManagementScreenState extends State<RosterManagementScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error al eliminar: $e'),
+            content: Text('Error al eliminar: ${ApiErrorMessages.from(e)}'),
             backgroundColor: KeepSyncColors.flare,
           ),
         );
@@ -716,15 +757,39 @@ class RosterManagementScreenState extends State<RosterManagementScreen> {
           Expanded(
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
-                : _groupedRoster.isEmpty
+                : _roster.isEmpty && _loadError != null
+                    ? ErrorStateView(
+                        title: 'No pudimos cargar la lista de buena fe',
+                        error: _loadError,
+                        onRetry: _loadRoster,
+                      )
+                    : _groupedRoster.isEmpty
                     ? _buildEmptyState()
-                    : ListView.builder(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: _groupedRoster.length,
-                        itemBuilder: (context, index) {
-                          return _buildPlayerGroupCard(_groupedRoster[index]);
-                        },
-                      ),
+                    : Builder(builder: (context) {
+                        final groups = _groupedRoster;
+                        final summaryTeam = _captaincy.length == 1
+                            ? _captaincy.keys.first
+                            : null;
+                        final offset = summaryTeam == null ? 0 : 1;
+                        return ListView.builder(
+                          padding: const EdgeInsets.all(16),
+                          itemCount: groups.length + offset,
+                          itemBuilder: (context, index) {
+                            if (summaryTeam != null && index == 0) {
+                              return CaptaincySummary(
+                                captaincy: _captaincy[summaryTeam]!,
+                                onTap: (c) => _openCaptaincy(
+                                  summaryTeam,
+                                  c.playerId,
+                                  c.name,
+                                  c.userId != null,
+                                ),
+                              );
+                            }
+                            return _buildPlayerGroupCard(groups[index - offset]);
+                          },
+                        );
+                      }),
           ),
         ],
       ),
@@ -811,6 +876,8 @@ class RosterManagementScreenState extends State<RosterManagementScreen> {
 
   Widget _buildPlayerGroupCard(_RosterGroup group) {
     final player = group.primary;
+    final captain = _captainFor(group);
+    final canManageCaptaincy = _captaincy[player.teamId]?.canManage == true;
     final card = Card(
       margin: const EdgeInsets.only(bottom: 12),
       elevation: 3,
@@ -836,13 +903,34 @@ class RosterManagementScreenState extends State<RosterManagementScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          player.playerName,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 4,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              player.playerName,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            if (captain != null)
+                              CaptainBadge(rank: captain.rank),
+                          ],
                         ),
+                        if (captain?.acting == true)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              captain!.actingLabel,
+                              style: TextStyle(
+                                fontSize: 12,
+                                fontWeight: FontWeight.w600,
+                                color: context.ks.financePositive,
+                              ),
+                            ),
+                          ),
                         if (group.categoryDisplays.isNotEmpty) ...[
                           const SizedBox(height: 6),
                           Wrap(
@@ -936,6 +1024,14 @@ class RosterManagementScreenState extends State<RosterManagementScreen> {
                             case 'link':
                               _linkPlayerAccount(player);
                               break;
+                            case 'captaincy':
+                              _openCaptaincy(
+                                player.teamId,
+                                captain?.playerId ?? player.playerId,
+                                player.playerName,
+                                player.hasAppAccount,
+                              );
+                              break;
                             case 'delete':
                               _deletePlayer(player);
                               break;
@@ -952,6 +1048,17 @@ class RosterManagementScreenState extends State<RosterManagementScreen> {
                               ],
                             ),
                           ),
+                          if (canManageCaptaincy)
+                            const PopupMenuItem(
+                              value: 'captaincy',
+                              child: Row(
+                                children: [
+                                  CaptainBadge(rank: 1),
+                                  SizedBox(width: 8),
+                                  Text('Capitanía'),
+                                ],
+                              ),
+                            ),
                           if (player.isGuestPlayer)
                             const PopupMenuItem(
                               value: 'link',

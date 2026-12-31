@@ -1,5 +1,4 @@
 ﻿import 'package:flutter/material.dart';
-import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:sportify_amateur/features/onboarding/widgets/onboarding_step_buttons.dart';
 
 class SportsProfileStep extends StatefulWidget {
@@ -90,7 +89,7 @@ class _SportsProfileStepState extends State<SportsProfileStep> {
                         'Cuéntanos sobre tu experiencia en el deporte',
                         style: TextStyle(
                           fontSize: 14,
-                          color: Colors.grey[600],
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -108,15 +107,10 @@ class _SportsProfileStepState extends State<SportsProfileStep> {
                   TextFormField(
                     controller: _bioController,
                     maxLines: 3,
-                    decoration: InputDecoration(
+                    decoration: const InputDecoration(
                       labelText: 'Biografía (opcional)',
-                      hintText: 'Cuéntanos un poco sobre ti...',
-                      prefixIcon: const Icon(Icons.person_outline, size: 20),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      filled: true,
-                      fillColor: Colors.white,
+                      hintText: 'Contanos un poco sobre vos...',
+                      prefixIcon: Icon(Icons.person_outline, size: 20),
                     ),
                   ),
 
@@ -126,17 +120,11 @@ class _SportsProfileStepState extends State<SportsProfileStep> {
                   TextFormField(
                     controller: _experienciaController,
                     maxLines: 4,
-                    decoration: InputDecoration(
+                    decoration: const InputDecoration(
                       labelText: 'Experiencia deportiva (opcional)',
                       hintText:
-                          'Equipos anteriores, logros, posiciones que juegas...',
-                      prefixIcon:
-                          const Icon(Icons.sports_soccer_outlined, size: 20),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      filled: true,
-                      fillColor: Colors.white,
+                          'Equipos anteriores, logros, posiciones que jugás...',
+                      prefixIcon: Icon(Icons.sports_soccer_outlined, size: 20),
                     ),
                   ),
 
@@ -146,19 +134,28 @@ class _SportsProfileStepState extends State<SportsProfileStep> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.yellow.shade50,
+                      color: Theme.of(context).colorScheme.secondaryContainer,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.yellow.shade200),
+                      border: Border.all(
+                        color: Theme.of(context).colorScheme.outline,
+                      ),
                     ),
                     child: Row(
                       children: [
-                        Icon(Icons.info_outline, color: Colors.orange.shade700),
+                        Icon(
+                          Icons.info_outline,
+                          color: Theme.of(context)
+                              .colorScheme
+                              .onSecondaryContainer,
+                        ),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Text(
                             'Pronto agregaremos selección de categorías y deportes',
                             style: TextStyle(
-                              color: Colors.orange.shade800,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSecondaryContainer,
                               fontSize: 14,
                             ),
                           ),
@@ -175,7 +172,7 @@ class _SportsProfileStepState extends State<SportsProfileStep> {
             onPrevious: widget.onPrevious,
             onPrimary: _handleNext,
             primaryLabel: 'Continuar',
-            primaryColor: Colors.green,
+            primaryColor: Theme.of(context).colorScheme.primary,
             onSkip: widget.onSkip,
           ),
         ],

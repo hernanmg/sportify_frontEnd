@@ -219,7 +219,6 @@ class _JoinTeamScreenState extends State<JoinTeamScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Unirme a un equipo'),
-        backgroundColor: KeepSyncColors.turf,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(24),
@@ -250,8 +249,8 @@ class _JoinTeamScreenState extends State<JoinTeamScreen> {
                 _previewText!,
                 style: TextStyle(
                   color: _previewText!.toLowerCase().contains('inválido')
-                      ? Colors.red
-                      : Colors.green.shade800,
+                      ? Theme.of(context).colorScheme.error
+                      : context.ks.success,
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -265,9 +264,6 @@ class _JoinTeamScreenState extends State<JoinTeamScreen> {
             const SizedBox(height: 12),
             ElevatedButton(
               onPressed: _loading ? null : _join,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: KeepSyncColors.turf,
-              ),
               child: _loading
                   ? const SizedBox(
                       height: 22,

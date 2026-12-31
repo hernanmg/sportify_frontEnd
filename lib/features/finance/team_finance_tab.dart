@@ -1,4 +1,6 @@
-﻿import 'package:flutter/material.dart';
+import 'package:sportify_amateur/widgets/error_state_view.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:sportify_amateur/core/common/season_provider.dart';
@@ -780,16 +782,7 @@ class TeamFinanceTabState extends State<TeamFinanceTab> {
     }
 
     if (_error != null) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(_error!, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            ElevatedButton(onPressed: reload, child: const Text('Reintentar')),
-          ],
-        ),
-      );
+      return ErrorStateView(error: _error, onRetry: reload);
     }
 
     final summary = _summary!;
@@ -918,7 +911,7 @@ class TeamFinanceTabState extends State<TeamFinanceTab> {
                       );
                     }
                   } catch (e) {
-                    _showSnack('No se pudo exportar: $e');
+                    _showSnack('No se pudo exportar: ${ApiErrorMessages.from(e)}');
                   }
                 },
                 itemBuilder: (_) => const [

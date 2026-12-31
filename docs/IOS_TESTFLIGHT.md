@@ -24,8 +24,8 @@ El package Dart interno del repo (`sportify_amateur`) no se ve en la tienda; no 
 | Dispositivos | Solo iPhone (`TARGETED_DEVICE_FAMILY = 1`) |
 | Face ID | `NSFaceIDUsageDescription` + `local_auth` |
 | Contactos | `NSContactsUsageDescription` + macro `PERMISSION_CONTACTS` en Podfile |
-| Cámara / fotos (comprobantes, escudos) | `NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription` |
-| Push | `Runner.entitlements` (aps-environment), `UIBackgroundModes: remote-notification`, delegate en `AppDelegate.swift`, espera del token APNs antes de pedir el token FCM |
+| Cámara / fotos (perfil, comprobantes, escudos) | `NSCameraUsageDescription`, `NSPhotoLibraryUsageDescription` |
+| Push | `Runner.entitlements` (aps-environment), `UIBackgroundModes: remote-notification`, UIScene con `SceneDelegate`, `configureNotificationCenterDelegate()` en `AppDelegate.swift` |
 | Cifrado (export compliance) | `ITSAppUsesNonExemptEncryption = false` → TestFlight no pregunta en cada build |
 | Facebook SDK | Configurado en `Info.plist` solo para que la app no crashee al abrir (el login con Facebook no está expuesto) |
 | Eliminar cuenta (regla 5.1.1(v)) | Perfil → Seguridad → Eliminar cuenta (pide contraseña, anonimiza datos) |
@@ -120,7 +120,7 @@ Los package/bundle viejos (`app.keepsync.sports`, `app.sportify`, `sportify.amat
 5. **Start new build** → rama → workflow **iOS TestFlight**.
 
 El workflow hace lo siguiente:
-- Usa Flutter 3.41.9 y Xcode 26.6 (versiones fijas).
+- Usa Flutter 3.50.4 y Xcode 27.2 (versiones fijas). El desarrollo local también tiene que usar Flutter 3.50.
 - `flutter pub get`, `flutter precache --ios` y `pod install`.
 - Usa el perfil de App Store para `ar.com.myscode.keepsync` cargado en Code signing identities.
 - Calcula el build number como el último de TestFlight más uno.
@@ -129,7 +129,7 @@ El workflow hace lo siguiente:
 
 La versión visible sale de `version:` en `pubspec.yaml` (hoy `0.1.0`).
 
-> Antes de abril 2027 (Apple exige Xcode 27): migrar a UIScene en `AppDelegate.swift` e `Info.plist`, actualizar `firebase_messaging` a 16.7+ y reemplazar `font_awesome_flutter` 10. Después subir las versiones de Flutter y Xcode en `codemagic.yaml`.
+> La migración a Xcode 27 ya está hecha: UIScene (`AppDelegate.swift`, `SceneDelegate.swift` e `Info.plist`), `firebase_messaging` 16.7.1 con `configureNotificationCenterDelegate()`, y se sacó `font_awesome_flutter`. Swift Package Manager queda desactivado en `pubspec.yaml` para que CocoaPods siga aplicando los macros de `permission_handler`.
 
 ---
 

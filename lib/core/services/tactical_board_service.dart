@@ -2,6 +2,7 @@ import 'dart:ui' show Offset;
 
 import 'package:dio/dio.dart';
 import 'package:sportify_amateur/core/common/dio_client.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
 import 'package:sportify_amateur/models/board_stroke.dart';
 import 'package:sportify_amateur/models/tactical_board.dart';
 
@@ -73,18 +74,7 @@ class TacticalBoardService {
     return TacticalBoard.fromJson(Map<String, dynamic>.from(res.data as Map));
   }
 
-  static String errorMessage(Object e) {
-    if (e is DioException) {
-      final data = e.response?.data;
-      if (data is Map && data['message'] != null) {
-        final msg = data['message'];
-        if (msg is List) return msg.join(', ');
-        return msg.toString();
-      }
-      return e.message ?? 'Error de red';
-    }
-    return e.toString();
-  }
+  static String errorMessage(Object e) => ApiErrorMessages.from(e);
 
   static Map<String, dynamic> slotsToPayload(Map<int, Offset> slots) {
     return slots.map(

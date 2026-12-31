@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:sportify_amateur/core/services/auth_services.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -17,8 +16,8 @@ class LoginScreen extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               ),
-              icon: FaIcon(
-                FontAwesomeIcons.google,
+              icon: const Icon(
+                Icons.g_mobiledata,
                 color: Colors.red,
               ),
               onPressed: () async {
@@ -33,8 +32,8 @@ class LoginScreen extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               ),
-              icon: FaIcon(
-                FontAwesomeIcons.facebook,
+              icon: const Icon(
+                Icons.facebook,
                 color: Color.fromARGB(255, 2, 39, 70),
               ),
               onPressed: () async {
@@ -49,8 +48,8 @@ class LoginScreen extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 padding: EdgeInsets.symmetric(horizontal: 20, vertical: 10),
               ),
-              icon: FaIcon(
-                FontAwesomeIcons.envelope,
+              icon: const Icon(
+                Icons.email_outlined,
                 color: Color.fromARGB(255, 2, 39, 70),
               ),
               onPressed: () {

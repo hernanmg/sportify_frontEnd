@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:sportify_amateur/core/services/role_service.dart';
 import 'package:sportify_amateur/core/services/permission_service.dart';
@@ -44,7 +45,7 @@ class _RolesScreenState extends State<RolesScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error al cargar datos: $e'),
+            content: Text('Error al cargar datos: ${ApiErrorMessages.from(e)}'),
             backgroundColor: KeepSyncColors.flare,
           ),
         );
@@ -90,7 +91,7 @@ class _RolesScreenState extends State<RolesScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Error al eliminar rol: $e'),
+              content: Text('Error al eliminar rol: ${ApiErrorMessages.from(e)}'),
               backgroundColor: KeepSyncColors.flare,
             ),
           );
@@ -133,7 +134,7 @@ class _RolesScreenState extends State<RolesScreen> {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
-              content: Text('Error al actualizar permisos: $e'),
+              content: Text('Error al actualizar permisos: ${ApiErrorMessages.from(e)}'),
               backgroundColor: KeepSyncColors.flare,
             ),
           );

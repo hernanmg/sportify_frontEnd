@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:sportify_amateur/widgets/error_state_view.dart';
+import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:sportify_amateur/core/services/finance_service.dart';
@@ -243,16 +244,7 @@ class MyAccountTabState extends State<MyAccountTab> {
       return const Center(child: CircularProgressIndicator());
     }
     if (_error != null) {
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(_error!, textAlign: TextAlign.center),
-            const SizedBox(height: 12),
-            ElevatedButton(onPressed: reload, child: const Text('Reintentar')),
-          ],
-        ),
-      );
+      return ErrorStateView(error: _error, onRetry: reload);
     }
 
     final summary = _summary!;

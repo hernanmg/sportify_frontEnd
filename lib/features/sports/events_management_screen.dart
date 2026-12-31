@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:provider/provider.dart';
 import 'package:sportify_amateur/core/common/active_workspace_provider.dart';
@@ -7,6 +8,8 @@ import 'package:sportify_amateur/core/services/sport_events_service.dart';
 import 'package:sportify_amateur/core/services/team_service.dart';
 import 'package:sportify_amateur/core/utils/user_capabilities.dart';
 import 'package:sportify_amateur/models/sport_event.dart';
+import 'package:sportify_amateur/models/event_location.dart';
+import 'package:sportify_amateur/widgets/event_location_display.dart';
 import 'package:sportify_amateur/features/sports/event_form_screen.dart';
 import 'package:sportify_amateur/features/sports/event_detail_screen.dart';
 import 'package:sportify_amateur/features/sports/team_calendar_screen.dart';
@@ -83,7 +86,7 @@ class EventsManagementScreenState extends State<EventsManagementScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error al cargar eventos: $e'),
+            content: Text('Error al cargar eventos: ${ApiErrorMessages.from(e)}'),
             backgroundColor: KeepSyncColors.flare,
           ),
         );
@@ -254,14 +257,18 @@ class EventsManagementScreenState extends State<EventsManagementScreen> {
                 ),
               ],
             ),
-            if (event.location != null) ...[
+            if (event.location != null ||
+                event.locationLat != null ||
+                (event.locationUrl != null && event.locationUrl!.isNotEmpty)) ...[
               const SizedBox(height: 2),
-              Row(
-                children: [
-                  Icon(Icons.location_on, size: 16, color: Colors.grey[600]),
-                  const SizedBox(width: 4),
-                  Expanded(child: Text(event.location!)),
-                ],
+              EventLocationDisplay(
+                compact: true,
+                location: EventLocationValue.fromEvent(
+                  location: event.location,
+                  locationLat: event.locationLat,
+                  locationLng: event.locationLng,
+                  locationUrl: event.locationUrl,
+                ),
               ),
             ],
             const SizedBox(height: 2),
@@ -385,7 +392,7 @@ class EventsManagementScreenState extends State<EventsManagementScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error al eliminar: $e'),
+            content: Text('Error al eliminar: ${ApiErrorMessages.from(e)}'),
             backgroundColor: KeepSyncColors.flare,
           ),
         );

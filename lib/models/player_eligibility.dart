@@ -111,7 +111,7 @@ class PlayerEligibility {
     return PlayerEligibility(
       userId: json['userId'] as int,
       playerName: json['playerName']?.toString() ?? 'Jugador',
-      avatarUrl: json['avatarUrl']?.toString(),
+      avatarUrl: _parseAvatarUrl(json['avatarUrl'] ?? json['avatar_url']),
       jerseyNumber: json['jerseyNumber'] as int?,
       position: json['position'] as String?,
       category: json['category'] as String?,
@@ -152,4 +152,10 @@ class FeeOverrideInfo {
       reason: json['reason'] as String?,
     );
   }
+}
+
+String? _parseAvatarUrl(dynamic raw) {
+  final url = raw?.toString().trim();
+  if (url == null || url.isEmpty || url == 'null') return null;
+  return url;
 }

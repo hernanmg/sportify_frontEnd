@@ -4,10 +4,12 @@ import 'package:sportify_amateur/models/my_team_option.dart';
 import 'package:sportify_amateur/models/team.dart';
 
 /// Escudo/colores del equipo activo para cabeceras de la app.
+/// Solo usa equipos a los que pertenece el usuario.
 class TeamBrandingProvider extends ChangeNotifier {
   final TeamService _teamService = TeamService();
 
   Team? _team;
+  Set<int> _myTeamIds = {};
   bool _loading = false;
 
   Team? get team => _team;
@@ -19,23 +21,30 @@ class TeamBrandingProvider extends ChangeNotifier {
     return logo != null && logo.trim().isNotEmpty;
   }
 
-  static Team? _pickBrandingTeam(List<Team> primary, [List<Team>? fallback]) {
-    for (final team in primary) {
+  static Team? _pickBrandingTeam(List<Team> teams) {
+    for (final team in teams) {
       if (_teamHasLogo(team)) return team;
     }
-    if (fallback != null) {
-      for (final team in fallback) {
-        if (_teamHasLogo(team)) return team;
-      }
-    }
-    if (primary.isNotEmpty) return primary.first;
-    if (fallback != null && fallback.isNotEmpty) return fallback.first;
-    return null;
+    return teams.isNotEmpty ? teams.first : null;
   }
 
   /// Actualiza al instante tras guardar escudo/colores en el formulario de equipo.
+  /// Si el equipo no figura entre los del usuario, vuelve a consultarlos.
   void applyTeam(Team team) {
-    if (_team?.id == team.id && _team?.logoUrl == team.logoUrl) return;
+    if (!_myTeamIds.contains(team.id)) {
+      load(force: true);
+      return;
+    }
+    _setTeam(team);
+  }
+
+  void _setTeam(Team? team) {
+    if (_team?.id == team?.id &&
+        _team?.logoUrl == team?.logoUrl &&
+        _team?.name == team?.name &&
+        _team?.colors == team?.colors) {
+      return;
+    }
     _team = team;
     notifyListeners();
   }
@@ -47,19 +56,8 @@ class TeamBrandingProvider extends ChangeNotifier {
       final myOptions =
           MyTeamOption.dedupeByTeamId(await _teamService.getMyTeams());
       final myTeams = myOptions.map((t) => t.team).toList();
-
-      List<Team> allTeams = const [];
-      final needsFallback =
-          myTeams.isEmpty || !myTeams.any(_teamHasLogo);
-      if (needsFallback) {
-        allTeams = await _teamService.getAllTeams();
-      }
-
-      final picked = _pickBrandingTeam(myTeams, needsFallback ? allTeams : null);
-      if (_team?.id != picked?.id || _team?.logoUrl != picked?.logoUrl) {
-        _team = picked;
-        notifyListeners();
-      }
+      _myTeamIds = myOptions.map((t) => t.teamId).toSet();
+      _setTeam(_pickBrandingTeam(myTeams));
     } catch (_) {
       // Sin sesión o sin equipos: mantener degradado por defecto.
     } finally {
@@ -69,6 +67,7 @@ class TeamBrandingProvider extends ChangeNotifier {
 
   void clear() {
     _team = null;
+    _myTeamIds = {};
     notifyListeners();
   }
 }

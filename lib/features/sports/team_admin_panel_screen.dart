@@ -1,4 +1,6 @@
-﻿import 'package:flutter/material.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:flutter/material.dart';
+import 'package:sportify_amateur/widgets/error_state_view.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:intl/intl.dart';
 import 'package:sportify_amateur/core/services/team_admin_service.dart';
@@ -48,6 +50,10 @@ class _TeamAdminPanelScreenState extends State<TeamAdminPanelScreen> {
   }
 
   Future<void> _init() async {
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
     try {
       final role = await AuthStorageService().getRole();
       _userRole = role;
@@ -55,15 +61,19 @@ class _TeamAdminPanelScreenState extends State<TeamAdminPanelScreen> {
           role == 'super_admin' || role == 'manager' || role == 'admin';
       var teams = await _teamService.getMyTeams();
       teams = MyTeamOption.dedupeByTeamId(teams);
-      final selected = widget.initialTeamId != null
-          ? MyTeamOption.findInList(teams, widget.initialTeamId!)
-          : (teams.isNotEmpty ? teams.first : null);
+      final selected = (widget.initialTeamId != null
+              ? MyTeamOption.findInList(teams, widget.initialTeamId!)
+              : null) ??
+          (teams.isNotEmpty ? teams.first : null);
+      if (!mounted) return;
       setState(() {
         _teams = teams;
         _selected = selected;
+        if (selected == null) _loading = false;
       });
       if (selected != null) await _load(selected.teamId);
     } catch (e) {
+      if (!mounted) return;
       setState(() {
         _error = TeamAdminService.errorMessage(e);
         _loading = false;
@@ -119,6 +129,13 @@ class _TeamAdminPanelScreenState extends State<TeamAdminPanelScreen> {
   }
 
   Widget _buildBody() {
+    if (_teams.isEmpty && !_loading && _error != null) {
+      return ErrorStateView(
+        title: 'No pudimos cargar el panel del equipo',
+        error: _error,
+        onRetry: _init,
+      );
+    }
     if (_teams.isEmpty && !_loading) {
       return const Center(child: Text('No tenés equipos asignados'));
     }
@@ -159,11 +176,11 @@ class _TeamAdminPanelScreenState extends State<TeamAdminPanelScreen> {
       return const Center(child: CircularProgressIndicator());
     }
     if (_error != null) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Text(_error!, textAlign: TextAlign.center),
-        ),
+      return ErrorStateView(
+        title: 'No pudimos cargar el panel del equipo',
+        error: _error,
+        onRetry: () =>
+            _selected == null ? _init() : _load(_selected!.teamId),
       );
     }
     final panel = _panel;
@@ -504,7 +521,7 @@ class _TeamAdminPanelScreenState extends State<TeamAdminPanelScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('No se pudo abrir el evento: $err'),
+          content: Text('No se pudo abrir el evento: ${ApiErrorMessages.from(err)}'),
           backgroundColor: KeepSyncColors.flare,
         ),
       );

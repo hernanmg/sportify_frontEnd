@@ -494,7 +494,10 @@ class _SquarePlayerPhoto extends StatelessWidget {
       child: url != null && url.isNotEmpty
           ? ImageFromUrlOrData(
               imageUrl: url,
+              width: size,
+              height: size,
               fit: BoxFit.cover,
+              placeholder: _initialTile(initial),
               errorWidget: _initialTile(initial),
             )
           : _initialTile(initial),

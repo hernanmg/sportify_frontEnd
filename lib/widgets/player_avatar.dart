@@ -1,11 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
+import 'package:sportify_amateur/core/widgets/image_from_url_or_data.dart';
 
 /// Avatar de jugador: foto de perfil o inicial del nombre.
+/// Si la foto no carga, vuelve a mostrar la inicial.
 class PlayerAvatar extends StatelessWidget {
   final String? avatarUrl;
   final String displayName;
   final double radius;
   final Color? backgroundColor;
+  final Color? foregroundColor;
   final String? badgeText;
 
   const PlayerAvatar({
@@ -14,45 +18,70 @@ class PlayerAvatar extends StatelessWidget {
     required this.displayName,
     this.radius = 20,
     this.backgroundColor,
+    this.foregroundColor,
     this.badgeText,
   });
 
   String get _initial {
     final t = displayName.trim();
     if (t.isEmpty) return '?';
-    return t[0].toUpperCase();
+    return t.characters.first.toUpperCase();
+  }
+
+  Color _foreground(ColorScheme scheme) {
+    if (foregroundColor != null) return foregroundColor!;
+    final bg = backgroundColor;
+    if (bg == null) return scheme.onPrimaryContainer;
+    // Fondos translúcidos se apoyan sobre la superficie del tema.
+    if (bg.a < 0.5) return scheme.onSurface;
+    return ThemeData.estimateBrightnessForColor(bg) == Brightness.dark
+        ? KeepSyncColors.white
+        : KeepSyncColors.ink;
   }
 
   @override
   Widget build(BuildContext context) {
-    final bg = backgroundColor ?? Theme.of(context).colorScheme.primaryContainer;
-
-    Widget avatar;
+    final scheme = Theme.of(context).colorScheme;
+    final bg = backgroundColor ?? scheme.primaryContainer;
     final url = avatarUrl?.trim();
-    if (url != null && url.isNotEmpty) {
-      avatar = CircleAvatar(
-        radius: radius,
-        backgroundColor: bg,
-        backgroundImage: NetworkImage(url),
-        onBackgroundImageError: (_, __) {},
-        child: null,
-      );
-    } else {
-      avatar = CircleAvatar(
-        radius: radius,
-        backgroundColor: bg,
-        child: Text(
-          badgeText ?? _initial,
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: radius * 0.85,
-            color: Theme.of(context).colorScheme.onPrimaryContainer,
-          ),
-        ),
-      );
-    }
+    final hasImage = ImageFromUrlOrData.provider(url) != null;
+    final size = radius * 2;
 
-    if (badgeText != null && url != null && url.isNotEmpty) {
+    final fallback = Container(
+      width: size,
+      height: size,
+      color: bg,
+      alignment: Alignment.center,
+      child: Text(
+        badgeText ?? _initial,
+        maxLines: 1,
+        textScaler: TextScaler.noScaling,
+        style: TextStyle(
+          fontWeight: FontWeight.bold,
+          fontSize: radius * 0.85,
+          color: _foreground(scheme),
+        ),
+      ),
+    );
+
+    final Widget avatar = ClipOval(
+      child: SizedBox(
+        width: size,
+        height: size,
+        child: hasImage
+            ? ImageFromUrlOrData(
+                imageUrl: url,
+                width: size,
+                height: size,
+                fit: BoxFit.cover,
+                placeholder: fallback,
+                errorWidget: fallback,
+              )
+            : fallback,
+      ),
+    );
+
+    if (badgeText != null && hasImage) {
       return Stack(
         clipBehavior: Clip.none,
         children: [
@@ -62,13 +91,15 @@ class PlayerAvatar extends StatelessWidget {
             bottom: -2,
             child: CircleAvatar(
               radius: radius * 0.45,
-              backgroundColor: Theme.of(context).colorScheme.secondary,
+              backgroundColor: scheme.secondary,
               child: Text(
                 badgeText!,
+                maxLines: 1,
+                textScaler: TextScaler.noScaling,
                 style: TextStyle(
                   fontSize: radius * 0.4,
                   fontWeight: FontWeight.bold,
-                  color: Theme.of(context).colorScheme.onSecondary,
+                  color: scheme.onSecondary,
                 ),
               ),
             ),

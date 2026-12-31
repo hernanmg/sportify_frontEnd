@@ -1,3 +1,4 @@
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/common/dio_client.dart';
@@ -16,7 +17,7 @@ class PermissionService {
       }
       throw Exception('Error al obtener los permisos');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -30,7 +31,7 @@ class PermissionService {
       }
       throw Exception('Error al crear el permiso');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -44,7 +45,7 @@ class PermissionService {
       }
       throw Exception('Permiso no encontrado');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -58,7 +59,7 @@ class PermissionService {
       }
       throw Exception('Error al actualizar el permiso');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -70,7 +71,7 @@ class PermissionService {
         throw Exception('Error al eliminar el permiso');
       }
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 

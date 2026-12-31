@@ -1,5 +1,5 @@
-﻿import 'package:flutter/material.dart';
-import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 import 'package:sportify_amateur/core/common/active_workspace_provider.dart';
@@ -9,6 +9,7 @@ import 'package:sportify_amateur/features/shell/app_shell_scope.dart';
 import 'package:sportify_amateur/features/sports/event_detail_screen.dart';
 import 'package:sportify_amateur/models/finance.dart';
 import 'package:sportify_amateur/models/sport_event.dart';
+import 'package:sportify_amateur/widgets/participation_response_actions.dart';
 
 /// Resumen “qué tengo hoy” para jugador: próximo evento, convocatoria y cuota.
 class PlayerHomeDashboard extends StatefulWidget {
@@ -26,7 +27,6 @@ class _PlayerHomeDashboardState extends State<PlayerHomeDashboard> {
   MyAccountSummary? _account;
   bool _loading = true;
   String? _error;
-  bool _responding = false;
 
   @override
   void initState() {
@@ -71,7 +71,7 @@ class _PlayerHomeDashboardState extends State<PlayerHomeDashboard> {
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _error = e.toString();
+        _error = ApiErrorMessages.from(e);
         _loading = false;
       });
     }
@@ -146,35 +146,7 @@ class _PlayerHomeDashboardState extends State<PlayerHomeDashboard> {
       case null:
         return 'Pendiente de respuesta';
       default:
-        return status ?? 'Pendiente';
-    }
-  }
-
-  Future<void> _respond(SportEvent event, String status) async {
-    if (_responding) return;
-    setState(() => _responding = true);
-    try {
-      if (status == 'confirmed') {
-        await _eventsService.confirmParticipation(event.id);
-      } else {
-        await _eventsService.declineParticipation(event.id);
-      }
-      await _load();
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            status == 'confirmed' ? 'Asistencia confirmada' : 'Respuesta enviada',
-          ),
-        ),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e'), backgroundColor: KeepSyncColors.flare),
-      );
-    } finally {
-      if (mounted) setState(() => _responding = false);
+        return status;
     }
   }
 
@@ -274,30 +246,13 @@ class _PlayerHomeDashboardState extends State<PlayerHomeDashboard> {
                         : null,
                 onTap: () => _openEvent(next),
               ),
-              if (_isPending(next)) ...[
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: _responding
-                            ? null
-                            : () => _respond(next, 'declined'),
-                        child: const Text('No voy'),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: _responding
-                            ? null
-                            : () => _respond(next, 'confirmed'),
-                        child: const Text('Confirmar'),
-                      ),
-                    ),
-                  ],
-                ),
-              ],
+              const SizedBox(height: 8),
+              ParticipationResponseActions(
+                event: next,
+                status: next.myParticipationStatus,
+                compact: true,
+                onChanged: _load,
+              ),
             ] else ...[
               const SizedBox(height: 10),
               _StatusTile(

@@ -1,4 +1,6 @@
-﻿import 'package:flutter/material.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:sportify_amateur/widgets/error_state_view.dart';
+import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:sportify_amateur/widgets/player_avatar.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -57,8 +59,13 @@ class PlayerStatusScreenState extends State<PlayerStatusScreen> {
     });
   }
 
+  Object? _loadError;
+
   Future<void> _loadTeams() async {
-    setState(() => _loading = true);
+    setState(() {
+      _loading = true;
+      _loadError = null;
+    });
     try {
       var teams = await _teamService.getMyTeams();
       if (teams.isEmpty) {
@@ -87,7 +94,11 @@ class PlayerStatusScreenState extends State<PlayerStatusScreen> {
       });
       await reload();
     } catch (e) {
-      setState(() => _loading = false);
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _loadError = e;
+      });
     }
   }
 
@@ -100,7 +111,10 @@ class PlayerStatusScreenState extends State<PlayerStatusScreen> {
       });
       return;
     }
-    setState(() => _loading = true);
+    setState(() {
+      _loading = true;
+      _loadError = null;
+    });
     try {
       final list = await _statusService.getTeamEligibility(team.teamId);
       setState(() {
@@ -108,12 +122,11 @@ class PlayerStatusScreenState extends State<PlayerStatusScreen> {
         _loading = false;
       });
     } catch (e) {
-      setState(() => _loading = false);
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
-        );
-      }
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _loadError = e;
+      });
     }
   }
 
@@ -202,7 +215,13 @@ class PlayerStatusScreenState extends State<PlayerStatusScreen> {
         Expanded(
           child: _loading
               ? const Center(child: CircularProgressIndicator())
-              : _players.isEmpty
+              : _loadError != null
+                  ? ErrorStateView(
+                      title: 'No pudimos cargar el estado de los jugadores',
+                      error: _loadError,
+                      onRetry: _selectedTeam == null ? _loadTeams : reload,
+                    )
+                  : _players.isEmpty
                   ? const Center(child: Text('No hay jugadores en el plantel'))
                   : _gridView
                       ? _buildGrid()
@@ -449,7 +468,7 @@ class _PlayerStatusSheetState extends State<_PlayerStatusSheet> {
                   if (!context.mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
-                      content: Text('Error: $e'),
+                      content: Text(ApiErrorMessages.from(e)),
                       backgroundColor: KeepSyncColors.flare,
                     ),
                   );

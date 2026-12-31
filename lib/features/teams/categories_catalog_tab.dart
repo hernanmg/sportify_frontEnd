@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:flutter/services.dart';
 import 'package:sportify_amateur/core/services/category_service.dart';
@@ -52,7 +53,7 @@ class _CategoriesCatalogTabState extends State<CategoriesCatalogTab> {
       });
     } catch (e) {
       setState(() => _isLoading = false);
-      _showSnack('Error al cargar datos: $e', isError: true);
+      _showSnack('Error al cargar datos: ${ApiErrorMessages.from(e)}', isError: true);
     }
   }
 
@@ -76,7 +77,7 @@ class _CategoriesCatalogTabState extends State<CategoriesCatalogTab> {
       _showSnack('Categorías iniciales cargadas para ${_selectedSport!.name}');
       _loadData();
     } catch (e) {
-      _showSnack('Error al cargar categorías: $e', isError: true);
+      _showSnack('Error al cargar categorías: ${ApiErrorMessages.from(e)}', isError: true);
     }
   }
 
@@ -241,7 +242,7 @@ class _CategoriesCatalogTabState extends State<CategoriesCatalogTab> {
       }
       _loadData();
     } catch (e) {
-      _showSnack('Error al guardar: $e', isError: true);
+      _showSnack('Error al guardar: ${ApiErrorMessages.from(e)}', isError: true);
     }
   }
 
@@ -250,7 +251,7 @@ class _CategoriesCatalogTabState extends State<CategoriesCatalogTab> {
       await _categoryService.toggleCategoryActive(category.id);
       _loadData();
     } catch (e) {
-      _showSnack('Error al cambiar estado: $e', isError: true);
+      _showSnack('Error al cambiar estado: ${ApiErrorMessages.from(e)}', isError: true);
     }
   }
 
@@ -281,7 +282,7 @@ class _CategoriesCatalogTabState extends State<CategoriesCatalogTab> {
       _showSnack('Categoría eliminada');
       _loadData();
     } catch (e) {
-      _showSnack('Error al eliminar: $e', isError: true);
+      _showSnack('Error al eliminar: ${ApiErrorMessages.from(e)}', isError: true);
     }
   }
 

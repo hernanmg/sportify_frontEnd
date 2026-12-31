@@ -1,9 +1,13 @@
-﻿import 'package:flutter/material.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:sportify_amateur/core/services/auth_storage_services.dart';
 import 'package:sportify_amateur/core/services/sport_events_service.dart';
 import 'package:sportify_amateur/core/utils/user_capabilities.dart';
 import 'package:sportify_amateur/models/sport_event.dart';
+import 'package:sportify_amateur/models/event_location.dart';
+import 'package:sportify_amateur/widgets/event_location_display.dart';
+import 'package:sportify_amateur/widgets/participation_response_actions.dart';
 import 'package:sportify_amateur/widgets/player_avatar.dart';
 import 'package:sportify_amateur/features/sports/event_form_screen.dart';
 import 'package:sportify_amateur/features/sports/social_event_expenses_screen.dart';
@@ -29,6 +33,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
   bool _canDelete = false;
   bool _canManageConvocation = false;
   final _eventsService = SportEventsService();
+  int? _userId;
 
   @override
   void initState() {
@@ -39,6 +44,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
 
   Future<void> _loadRole() async {
     final role = await AuthStorageService().getRole();
+    final userIdStr = await AuthStorageService().getUserId();
     final staff = UserCapabilities.canManageSportsEvents(role);
     if (mounted) {
       setState(() {
@@ -48,6 +54,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
         _canDelete = staff;
         _canManageConvocation =
             UserCapabilities.canManageConvocations(role);
+        _userId = userIdStr != null ? int.tryParse(userIdStr) : null;
       });
     }
   }
@@ -76,6 +83,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
         child: Column(
           children: [
             _buildEventHeader(),
+            _buildMyResponseSection(),
             _buildEventDetails(),
             _buildParticipantsSection(),
           ],
@@ -157,25 +165,58 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
               ),
             ],
           ),
-          if (_event.location != null) ...[
+          if (_event.location != null ||
+              _event.locationLat != null ||
+              (_event.locationUrl != null && _event.locationUrl!.isNotEmpty)) ...[
             const SizedBox(height: 8),
-            Row(
-              children: [
-                const Icon(Icons.location_on, color: Colors.white70, size: 20),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    _event.location!,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ],
+            EventLocationDisplay(
+              foreground: Colors.white,
+              location: EventLocationValue.fromEvent(
+                location: _event.location,
+                locationLat: _event.locationLat,
+                locationLng: _event.locationLng,
+                locationUrl: _event.locationUrl,
+              ),
             ),
           ],
         ],
+      ),
+    );
+  }
+
+  String? get _myStatus {
+    if (_event.myParticipationStatus != null) {
+      return _event.myParticipationStatus;
+    }
+    if (_userId == null) return null;
+    for (final p in _event.participants) {
+      if (p.userId == _userId) return p.status.value;
+    }
+    return null;
+  }
+
+  bool get _isParticipant {
+    if (_userId == null) return _event.myParticipationStatus != null;
+    return _event.participants.any((p) => p.userId == _userId) ||
+        _event.myParticipationStatus != null;
+  }
+
+  Future<void> _reloadEvent() async {
+    try {
+      final refreshed = await _eventsService.getEventById(_event.id);
+      if (mounted) setState(() => _event = refreshed);
+    } catch (_) {}
+  }
+
+  Widget _buildMyResponseSection() {
+    if (!_isParticipant) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+      child: ParticipationResponseActions(
+        event: _event,
+        status: _myStatus,
+        useConvocationApi: _event.type == SportEventType.match,
+        onChanged: _reloadEvent,
       ),
     );
   }
@@ -705,7 +746,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('No se pudo eliminar: $e'),
+          content: Text('No se pudo eliminar: ${ApiErrorMessages.from(e)}'),
           backgroundColor: KeepSyncColors.flare,
         ),
       );

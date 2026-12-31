@@ -1,3 +1,4 @@
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
 import 'dart:async';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
@@ -89,7 +90,7 @@ class NotificationService {
       }
       throw Exception('Error al obtener notificaciones');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -134,7 +135,7 @@ class NotificationService {
       }
       throw Exception('Error al obtener contador');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -152,7 +153,7 @@ class NotificationService {
       }
       throw Exception('Error al marcar como leída');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -168,7 +169,7 @@ class NotificationService {
         throw Exception('Error al marcar todas como leídas');
       }
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -199,7 +200,7 @@ class NotificationService {
       }
       throw Exception('Error al enviar convocatoria');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -223,7 +224,7 @@ class NotificationService {
       }
       throw Exception('Error al enviar recordatorio');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -247,7 +248,7 @@ class NotificationService {
       }
       throw Exception('Error al enviar recordatorio de pago');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -270,7 +271,7 @@ class NotificationService {
       }
       throw Exception('Error al enviar notificación de evento');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 
@@ -285,7 +286,7 @@ class NotificationService {
       }
       throw Exception('Error al enviar alertas médicas');
     } catch (e) {
-      throw Exception('Error de conexión: $e');
+      throw AppException.from(e);
     }
   }
 

@@ -12,7 +12,7 @@ import 'package:sportify_amateur/features/dashboard/dt_home_dashboard.dart';
 import 'package:sportify_amateur/features/dashboard/player_home_dashboard.dart';
 import 'package:sportify_amateur/features/onboarding/dt_guided_tour.dart';
 import 'package:sportify_amateur/features/help/home_help_search_bar.dart';
-import 'package:sportify_amateur/features/shell/app_shell_scope.dart';
+import 'package:sportify_amateur/features/dashboard/quick_access_section.dart';
 import 'package:sportify_amateur/widgets/keepsync_brand_logo.dart';
 import 'package:sportify_amateur/widgets/smooth_header_gradient.dart';
 
@@ -25,6 +25,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   String? _role;
+  bool _roleLoaded = false;
   String? _userName;
   bool _helpSearchOpen = false;
 
@@ -47,6 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
     if (mounted) {
       setState(() {
         _role = role;
+        _roleLoaded = true;
         _userName = name;
       });
       if (role == 'dt') {
@@ -56,8 +58,6 @@ class _HomeScreenState extends State<HomeScreen> {
       }
     }
   }
-
-  bool get _isPlatformAdmin => UserCapabilities.isPlatformAdmin(_role);
 
   bool get _isTeamStaff => UserCapabilities.isStaff(_role);
 
@@ -202,106 +202,16 @@ class _HomeScreenState extends State<HomeScreen> {
                     const PlayerHomeDashboard(),
                   ],
                   const SizedBox(height: 8),
-                  Text(
-                    _isPlayer ? 'Más accesos' : 'Accesos rápidos',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                  ),
-                  const SizedBox(height: 8),
-                  if (!_isPlayer)
-                    _QuickTile(
-                      icon: Icons.sports_soccer,
-                      title: 'Gestión Deportiva',
-                      subtitle: 'Plantel, eventos, convocatorias',
-                      color: Colors.green,
-                      onTap: () => _switchTab(context, 0),
-                    ),
-                  if (_isPlayer)
-                    _QuickTile(
-                      icon: Icons.badge_outlined,
-                      title: 'Mi ficha / plantel',
-                      subtitle: 'Datos, dorsal y estado en el equipo',
-                      color: Colors.green,
-                      onTap: () => _switchTab(context, 0),
-                    ),
-                  if (!_isPlayer)
-                    _QuickTile(
-                      icon: Icons.payments,
-                      title: 'Finanzas',
-                      subtitle: 'Mi cuenta, movimientos, cuotas',
-                      color: Colors.teal,
-                      onTap: () => _switchTab(context, 1),
-                    ),
-                  if (!_isPlayer)
-                    _QuickTile(
-                      icon: Icons.event_available,
-                      title: 'Mis eventos',
-                      subtitle: 'Sociales y confirmaciones',
-                      color: Colors.deepPurple,
-                      onTap: () => _switchTab(context, 3),
-                    ),
-                  if (_isPlatformAdmin)
-                    _QuickTile(
-                      icon: Icons.groups_3,
-                      title: 'Gestión de equipos',
-                      subtitle: 'Clubes, deportes, categorías, duplicados',
-                      color: Colors.blue,
-                      onTap: () => Navigator.pushNamed(context, '/teams'),
-                    ),
-                  if (_isTeamStaff)
-                    _QuickTile(
-                      icon: Icons.dashboard_customize,
-                      title: 'Panel del equipo',
-                      subtitle: 'Cuotas pendientes, caja del mes, asistencias',
-                      color: Colors.teal,
-                      onTap: () => Navigator.pushNamed(
-                        context,
-                        '/sports/admin-panel',
-                      ),
+                  if (_roleLoaded)
+                    QuickAccessSection(
+                      role: _role,
+                      onRoleChanged: (role) => setState(() => _role = role),
                     ),
                 ],
               ),
             ),
           ),
         ],
-      ),
-    );
-  }
-
-  void _switchTab(BuildContext context, int index) {
-    AppShellScope.maybeOf(context)?.selectTab(index);
-  }
-}
-
-class _QuickTile extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final Color color;
-  final VoidCallback onTap;
-
-  const _QuickTile({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.color,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 8),
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: color.withValues(alpha: 0.15),
-          child: Icon(icon, color: color),
-        ),
-        title: Text(title),
-        subtitle: Text(subtitle),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: onTap,
       ),
     );
   }

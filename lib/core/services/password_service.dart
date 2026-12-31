@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:sportify_amateur/core/common/dio_client.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
 
 class PasswordService {
   final Dio _dio = DioClient.instance;
@@ -17,17 +18,9 @@ class PasswordService {
       if (response.statusCode != 200) {
         throw Exception('Error al cambiar la contraseña');
       }
-    } on DioException catch (e) {
-      if (e.response?.statusCode == 401) {
-        throw Exception('La contraseña actual es incorrecta');
-      } else if (e.response?.statusCode == 400) {
-        final message = e.response?.data['message'] ?? 'Error en la solicitud';
-        throw Exception(message);
-      } else {
-        throw Exception('Error de conexión: ${e.message}');
-      }
     } catch (e) {
-      throw Exception('Error inesperado: $e');
+      throw AppException.from(e,
+          fallback: 'No pudimos cambiar la contraseña. Intentá de nuevo.');
     }
   }
 }

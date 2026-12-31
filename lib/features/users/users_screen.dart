@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
 import 'package:sportify_amateur/core/services/user_service.dart';
 import 'package:sportify_amateur/features/users/user_detail_screen.dart';
 import 'package:sportify_amateur/features/users/users_form_screen.dart';
 import 'package:sportify_amateur/models/user.dart';
+import 'package:sportify_amateur/widgets/player_avatar.dart';
 
 class UsersScreen extends StatefulWidget {
   const UsersScreen({super.key});
@@ -76,7 +78,7 @@ class _UsersScreenState extends State<UsersScreen> {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const Center(child: CircularProgressIndicator());
           } else if (snapshot.hasError) {
-            return Center(child: Text('Error: ${snapshot.error}'));
+            return Center(child: Text(ApiErrorMessages.from(snapshot.error)));
           } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
             return const Center(child: Text('No users found'));
           } else {
@@ -86,7 +88,11 @@ class _UsersScreenState extends State<UsersScreen> {
               itemBuilder: (context, index) {
                 final selectedUser = users[index];
                 return ListTile(
-                  title: Text(selectedUser.name),
+                  leading: PlayerAvatar(
+                    avatarUrl: selectedUser.avatarUrl,
+                    displayName: selectedUser.displayName,
+                  ),
+                  title: Text(selectedUser.displayName),
                   subtitle: Text(selectedUser.email),
                   onTap: () {
                     // Navega a detalles del usuario (puedes implementarlo después)

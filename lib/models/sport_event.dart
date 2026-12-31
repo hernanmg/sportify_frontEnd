@@ -229,6 +229,9 @@ class SportEvent {
   final DateTime eventDate;
   final int? durationMinutes;
   final String? location;
+  final double? locationLat;
+  final double? locationLng;
+  final String? locationUrl;
   final String? courtNumber;
   final int teamId;
   final String? teamName;
@@ -267,6 +270,9 @@ class SportEvent {
     required this.eventDate,
     this.durationMinutes,
     this.location,
+    this.locationLat,
+    this.locationLng,
+    this.locationUrl,
     this.courtNumber,
     required this.teamId,
     this.teamName,
@@ -300,6 +306,9 @@ class SportEvent {
       eventDate: DateTime.parse(json['eventDate'] ?? json['event_date']),
       durationMinutes: json['durationMinutes'] ?? json['duration_minutes'],
       location: json['location'],
+      locationLat: _parseDouble(json['locationLat'] ?? json['location_lat']),
+      locationLng: _parseDouble(json['locationLng'] ?? json['location_lng']),
+      locationUrl: json['locationUrl'] ?? json['location_url'],
       courtNumber: json['courtNumber'] ?? json['court_number'],
       teamId: json['teamId'] ?? json['team_id'],
       teamName: json['team']?['name'] ?? json['teamName'],
@@ -350,6 +359,9 @@ class SportEvent {
       'eventDate': eventDate.toIso8601String(),
       'durationMinutes': durationMinutes,
       'location': location,
+      'locationLat': locationLat,
+      'locationLng': locationLng,
+      'locationUrl': locationUrl,
       'teamId': teamId,
       'createdBy': createdBy,
       'opponentName': opponentName,
@@ -463,6 +475,10 @@ class SportEvent {
     DateTime? eventDate,
     int? durationMinutes,
     String? location,
+    double? locationLat,
+    double? locationLng,
+    String? locationUrl,
+    String? courtNumber,
     String? opponentName,
     bool? isHomeMatch,
     bool? isOfficialMatch,
@@ -485,7 +501,11 @@ class SportEvent {
       eventDate: eventDate ?? this.eventDate,
       durationMinutes: durationMinutes ?? this.durationMinutes,
       location: location ?? this.location,
+      locationLat: locationLat ?? this.locationLat,
+      locationLng: locationLng ?? this.locationLng,
+      locationUrl: locationUrl ?? this.locationUrl,
       teamId: teamId,
+      courtNumber: courtNumber ?? this.courtNumber,
       teamName: teamName,
       createdBy: createdBy,
       creatorName: creatorName,

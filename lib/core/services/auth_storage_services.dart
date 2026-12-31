@@ -1,9 +1,8 @@
-import 'dart:convert';
-
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sportify_amateur/core/common/app_config.dart';
-import 'package:http/http.dart' as http;
+import 'package:sportify_amateur/core/common/dio_client.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
 
 class AuthStorageService {
   final FlutterSecureStorage secureStorage = FlutterSecureStorage();
@@ -51,6 +50,7 @@ class AuthStorageService {
   }
 
   Future<void> logout() async {
+    DioClient.sessionActive = false;
     await secureStorage.delete(key: 'authToken');
     await secureStorage.delete(key: 'refreshToken');
     await secureStorage.delete(key: 'role');
@@ -76,23 +76,20 @@ class AuthStorageService {
     };
   }
 
-  Future<void> renewToken() async {
+  Future<bool> hasSession() async {
     final refreshToken = await _getRefreshToken();
-    if (refreshToken == null) throw Exception('No refresh token available');
+    return refreshToken != null && refreshToken.isNotEmpty;
+  }
 
-    final response = await http.post(
-      Uri.parse('$backendUrl/auth/refresh'),
-      headers: {'Content-Type': 'application/json'},
-      body: json.encode({'refreshToken': refreshToken}),
-    );
-
-    if (response.statusCode == 200) {
-      final data = json.decode(response.body);
-      final newAccessToken = data['accessToken'];
-      final newRefreshToken = data['refreshToken'];
-      await saveTokens(newAccessToken, newRefreshToken);
-    } else {
-      throw Exception('Error al renovar el token');
+  Future<void> renewToken() async {
+    switch (await DioClient.refreshSession()) {
+      case SessionRefreshResult.renewed:
+        return;
+      case SessionRefreshResult.expired:
+        throw const AppException(ApiErrorMessages.sessionExpired,
+            statusCode: 401);
+      case SessionRefreshResult.unavailable:
+        throw const AppException(ApiErrorMessages.connection);
     }
   }
 

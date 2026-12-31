@@ -5,6 +5,7 @@ import 'package:sportify_amateur/core/services/auth_storage_services.dart';
 import 'package:sportify_amateur/core/services/user_profile_service.dart';
 import 'package:sportify_amateur/models/user_profile.dart';
 import 'package:sportify_amateur/core/services/role_service.dart';
+import 'package:sportify_amateur/features/profile/widgets/editable_profile_avatar.dart';
 import 'package:sportify_amateur/widgets/smooth_header_gradient.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -112,27 +113,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
           padding: const EdgeInsets.all(20),
           child: Column(
             children: [
-              CircleAvatar(
+              EditableProfileAvatar(
+                avatarUrl: _userProfile!.avatarUrl,
+                displayName: _userProfile!.fullName,
                 radius: 50,
-                backgroundColor: Colors.white,
-                backgroundImage: _userProfile!.avatarUrl != null
-                    ? NetworkImage(_userProfile!.avatarUrl!)
-                    : null,
-                child: _userProfile!.avatarUrl == null
-                    ? Text(
-                        _userProfile!.firstName
-                                ?.substring(0, 1)
-                                .toUpperCase() ??
-                            _userProfile!.username
-                                .substring(0, 1)
-                                .toUpperCase(),
-                        style: const TextStyle(
-                          fontSize: 32,
-                          fontWeight: FontWeight.bold,
-                          color: Colors.blue,
-                        ),
-                      )
-                    : null,
+                onChanged: (url) {
+                  setState(() {
+                    _userProfile = _userProfile!.copyWith(
+                      avatarUrl: url,
+                      clearAvatarUrl: url == null,
+                    );
+                  });
+                },
               ),
               const SizedBox(height: 16),
               Text(
@@ -307,7 +299,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             option['subtitle'] as String,
                             style: TextStyle(
                               fontSize: 14,
-                              color: Colors.grey[600],
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSurfaceVariant,
                             ),
                           ),
                         ],
@@ -315,7 +309,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     Icon(
                       Icons.arrow_forward_ios,
-                      color: Colors.grey[400],
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
                       size: 16,
                     ),
                   ],

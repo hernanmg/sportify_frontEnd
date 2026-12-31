@@ -13,6 +13,18 @@ class AppNavigator {
 
   static NavigatorState? get state => key.currentState;
 
+  /// Vuelve al login cuando la sesión venció durante el uso.
+  static void goToLoginSessionExpired() {
+    final nav = state;
+    if (nav == null) return;
+    messengerKey.currentState?.clearSnackBars();
+    nav.pushNamedAndRemoveUntil(
+      '/login',
+      (_) => false,
+      arguments: {'sessionExpired': true},
+    );
+  }
+
   static void openFromPushData(Map<String, dynamic> data) {
     final nav = state;
     if (nav == null) return;

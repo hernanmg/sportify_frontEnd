@@ -8,10 +8,9 @@ workflows:
       # Nombre EXACTO de la API key cargada en Codemagic > Team integrations > App Store Connect.
       app_store_connect: KeepSync ASC
     environment:
-      # Versiones fijas: Flutter 3.44+ rompe font_awesome_flutter 10 y Xcode 27 exige UIScene.
-      # Apple exige Xcode 27 desde abril 2027.
-      flutter: 3.41.9
-      xcode: 26.6
+      # Flutter 3.50 y Xcode 27.2: Apple exige Xcode 27 desde abril 2027.
+      flutter: 3.50.4
+      xcode: 27.2
       cocoapods: default
       ios_signing:
         distribution_type: app_store

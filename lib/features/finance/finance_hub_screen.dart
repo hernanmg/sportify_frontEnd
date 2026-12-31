@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:sportify_amateur/widgets/error_state_view.dart';
 import 'package:sportify_amateur/widgets/keepsync_card_tabs.dart';
 import 'package:provider/provider.dart';
 import 'package:sportify_amateur/core/common/season_provider.dart';
@@ -133,6 +134,17 @@ class _FinanceHubScreenState extends State<FinanceHubScreen> {
           title: const Text('Finanzas'),
         ),
         body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (selectedTeam == null && workspace.error != null) {
+      return Scaffold(
+        appBar: AppBar(title: const Text('Finanzas')),
+        body: ErrorStateView(
+          title: 'No pudimos cargar tus equipos',
+          error: workspace.error,
+          onRetry: () => workspace.load(force: true),
+        ),
       );
     }
 

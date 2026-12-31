@@ -1,4 +1,6 @@
-﻿import 'package:flutter/material.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:sportify_amateur/core/common/dio_client.dart';
+import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:provider/provider.dart';
 import 'package:sportify_amateur/core/common/season_provider.dart';
@@ -33,14 +35,46 @@ class AppShellScreen extends StatefulWidget {
   State<AppShellScreen> createState() => _AppShellScreenState();
 }
 
-class _AppShellScreenState extends State<AppShellScreen> {
+class _AppShellScreenState extends State<AppShellScreen>
+    with WidgetsBindingObserver {
   int _index = 2;
   String? _role;
   final _notificationService = NotificationService();
 
   @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  /// Aplica cambios de rol (p. ej. capitán interino) al volver a la app.
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) _refreshRoleIfChanged();
+  }
+
+  Future<void> _refreshRoleIfChanged() async {
+    final previous = _role;
+    if (previous == null) return;
+    final role = await AuthService().syncStoredRoleFromServer();
+    if (!mounted || role == null || role == previous) return;
+    await context.read<ActiveWorkspaceProvider>().load(force: true);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(role == 'team_captain'
+            ? 'Ahora tenés permisos de capitán en tu equipo.'
+            : 'Tu perfil en la app se actualizó.'),
+      ),
+    );
+    Navigator.of(context).pushNamedAndRemoveUntil('/dashboard', (_) => false);
+  }
+
+  @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    DioClient.sessionActive = true;
     _notificationService.startBackgroundSync();
     _loadRole();
     context.read<SeasonProvider>().load();
@@ -332,7 +366,7 @@ class _AppShellScreenState extends State<AppShellScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('$e'), backgroundColor: KeepSyncColors.flare),
+          SnackBar(content: Text(ApiErrorMessages.from(e)), backgroundColor: KeepSyncColors.flare),
         );
       }
     }
@@ -379,7 +413,7 @@ class _AppShellScreenState extends State<AppShellScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('$e'), backgroundColor: KeepSyncColors.flare),
+          SnackBar(content: Text(ApiErrorMessages.from(e)), backgroundColor: KeepSyncColors.flare),
         );
       }
     }

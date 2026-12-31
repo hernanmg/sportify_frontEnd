@@ -86,7 +86,11 @@ class BiometricAuthService {
           biometricOnly: false,
         ),
       );
-    } on PlatformException {
+    } on PlatformException catch (e) {
+      debugPrint('Biometría: ${e.code}');
+      return false;
+    } catch (e) {
+      debugPrint('Biometría: $e');
       return false;
     }
   }

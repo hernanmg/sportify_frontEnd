@@ -3,6 +3,7 @@ import 'package:sportify_amateur/core/services/auth_services.dart';
 import 'package:sportify_amateur/core/services/auth_storage_services.dart';
 import 'package:sportify_amateur/core/services/biometric_auth_service.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
 import 'package:sportify_amateur/widgets/keepsync_brand_logo.dart';
 
 class UserLoginScreen extends StatefulWidget {
@@ -21,6 +22,8 @@ class _LoginScreenState extends State<UserLoginScreen> {
   bool _obscure = true;
   bool _biometricAvailable = false;
   String _biometricLabel = 'biometría';
+  String? _notice;
+  bool _argsRead = false;
 
   @override
   void initState() {
@@ -28,10 +31,23 @@ class _LoginScreenState extends State<UserLoginScreen> {
     _checkBiometric();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_argsRead) return;
+    _argsRead = true;
+    final args = ModalRoute.of(context)?.settings.arguments;
+    if (args is Map && args['sessionExpired'] == true) {
+      _notice =
+          'Tu sesión venció. Ingresá con tu email y contraseña para continuar.';
+    }
+  }
+
   Future<void> _checkBiometric() async {
     final bio = BiometricAuthService.instance;
-    final userId = await AuthStorageService().getUserId();
-    if (userId == null) return;
+    final storage = AuthStorageService();
+    final userId = await storage.getUserId();
+    if (userId == null || !await storage.hasSession()) return;
     if (!await bio.isEnabledForUser(userId)) return;
     if (!await bio.isBiometricUnlockAvailable()) return;
     final types = await bio.availableBiometrics();
@@ -47,13 +63,23 @@ class _LoginScreenState extends State<UserLoginScreen> {
     try {
       final ok = await authService.tryBiometricUnlock();
       if (!ok) {
-        throw Exception('No se pudo verificar $_biometricLabel');
+        throw AppException(
+          'No se completó la verificación con $_biometricLabel. Probá de nuevo o usá tu contraseña.',
+        );
       }
       if (context.mounted) {
         await authService.navigateAfterAuth(context);
       }
     } catch (e) {
       if (!context.mounted) return;
+      if (ApiErrorMessages.statusOf(e) == 401) {
+        setState(() {
+          _biometricAvailable = false;
+          _notice =
+              'Tu sesión venció. Ingresá con tu email y contraseña y $_biometricLabel volverá a funcionar.';
+        });
+        return;
+      }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(AuthService.loginErrorMessage(e)),
@@ -148,6 +174,39 @@ class _LoginScreenState extends State<UserLoginScreen> {
                                     ?.copyWith(fontWeight: FontWeight.bold),
                               ),
                               const SizedBox(height: 20),
+                              if (_notice != null) ...[
+                                Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .secondaryContainer,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.info_outline,
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .onSecondaryContainer,
+                                      ),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Text(
+                                          _notice!,
+                                          style: TextStyle(
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .onSecondaryContainer,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 16),
+                              ],
                               TextFormField(
                                 controller: _emailController,
                                 keyboardType: TextInputType.emailAddress,

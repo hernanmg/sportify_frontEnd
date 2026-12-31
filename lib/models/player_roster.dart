@@ -221,8 +221,9 @@ class Player {
     String? avatar;
     if (user is Map) {
       final u = user['avatarUrl'] ?? user['avatar_url'];
-      if (u != null && u.toString().trim().isNotEmpty) {
-        avatar = u.toString();
+      final parsed = u?.toString().trim();
+      if (parsed != null && parsed.isNotEmpty && parsed != 'null') {
+        avatar = parsed;
       }
     }
 

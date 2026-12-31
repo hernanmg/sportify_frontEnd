@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:sportify_amateur/models/role.dart';
 import 'package:sportify_amateur/core/services/role_service.dart';
@@ -29,7 +30,6 @@ class _RoleDetailScreenState extends State<RoleDetailScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Detalle del Rol"),
-        backgroundColor: Colors.purple,
         actions: [
           IconButton(
             icon: const Icon(Icons.edit),
@@ -52,7 +52,7 @@ class _RoleDetailScreenState extends State<RoleDetailScreen> {
               } catch (e) {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('Error al cargar rol para editar: $e'),
+                    content: Text('Error al cargar rol para editar: ${ApiErrorMessages.from(e)}'),
                     backgroundColor: KeepSyncColors.flare,
                   ),
                 );
@@ -79,7 +79,7 @@ class _RoleDetailScreenState extends State<RoleDetailScreen> {
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    '${snapshot.error}',
+                    ApiErrorMessages.from(snapshot.error),
                     style: TextStyle(fontSize: 14, color: Colors.grey[500]),
                     textAlign: TextAlign.center,
                   ),

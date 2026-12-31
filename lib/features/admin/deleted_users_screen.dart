@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:sportify_amateur/core/services/user_service.dart';
 import 'package:sportify_amateur/core/services/role_service.dart';
@@ -36,7 +37,7 @@ class _DeletedUsersScreenState extends State<DeletedUsersScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error al cargar usuarios eliminados: $e'),
+            content: Text('Error al cargar usuarios eliminados: ${ApiErrorMessages.from(e)}'),
             backgroundColor: KeepSyncColors.flare,
           ),
         );
@@ -83,7 +84,7 @@ class _DeletedUsersScreenState extends State<DeletedUsersScreen> {
       } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error al restaurar usuario: $e'),
+            content: Text('Error al restaurar usuario: ${ApiErrorMessages.from(e)}'),
             backgroundColor: KeepSyncColors.flare,
           ),
         );
@@ -134,7 +135,7 @@ class _DeletedUsersScreenState extends State<DeletedUsersScreen> {
       } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error al eliminar permanentemente: $e'),
+            content: Text('Error al eliminar permanentemente: ${ApiErrorMessages.from(e)}'),
             backgroundColor: KeepSyncColors.flare,
           ),
         );
@@ -147,7 +148,6 @@ class _DeletedUsersScreenState extends State<DeletedUsersScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Usuarios Eliminados'),
-        backgroundColor: Colors.orange,
         actions: [
           IconButton(
             icon: const Icon(Icons.refresh),
@@ -161,12 +161,8 @@ class _DeletedUsersScreenState extends State<DeletedUsersScreen> {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Colors.orange.shade600, Colors.orange.shade400],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
+            decoration: const BoxDecoration(
+              color: KeepSyncColors.ink2,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

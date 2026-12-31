@@ -120,7 +120,6 @@ class _ReportsHubScreenState extends State<ReportsHubScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Informes'),
-        backgroundColor: Colors.indigo,
         actions: const [
           SeasonSelectorChip(),
           SizedBox(width: 8),

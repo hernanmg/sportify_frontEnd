@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:sportify_amateur/features/onboarding/steps/personal_info_step.dart';
 import 'package:sportify_amateur/features/onboarding/steps/sports_profile_step.dart';
@@ -57,7 +58,7 @@ class _OnboardingWizardState extends State<OnboardingWizard> {
         });
       }
     } catch (e) {
-      _showError('Error al cargar perfil: $e');
+      _showError('Error al cargar perfil: ${ApiErrorMessages.from(e)}');
     } finally {
       setState(() => isLoading = false);
     }
@@ -179,7 +180,7 @@ class _OnboardingWizardState extends State<OnboardingWizard> {
       }
     } catch (e) {
       print('❌ Error al guardar: $e');
-      _showError('Error al guardar: $e');
+      _showError('Error al guardar: ${ApiErrorMessages.from(e)}');
     }
   }
 
@@ -337,12 +338,8 @@ class _OnboardingWizardState extends State<OnboardingWizard> {
     }
 
     return Scaffold(
-      backgroundColor: Colors.grey[50],
       appBar: AppBar(
         title: const Text('Completar Perfil'),
-        backgroundColor: Colors.white,
-        foregroundColor: Colors.black87,
-        elevation: 0,
         actions: [
           TextButton(
             onPressed: skipWizard,
@@ -355,7 +352,7 @@ class _OnboardingWizardState extends State<OnboardingWizard> {
           // Progress indicator
           Container(
             padding: const EdgeInsets.all(20),
-            color: Colors.white,
+            color: Theme.of(context).colorScheme.surface,
             child: Column(
               children: [
                 Row(
@@ -464,9 +461,11 @@ class _OnboardingWizardState extends State<OnboardingWizard> {
             ? step.color
             : isActive
                 ? step.color.withOpacity(0.2)
-                : Colors.grey[200],
+                : Theme.of(context).colorScheme.surfaceContainerHighest,
         border: Border.all(
-          color: isActive || isCompleted ? step.color : Colors.grey[300]!,
+          color: isActive || isCompleted
+              ? step.color
+              : Theme.of(context).colorScheme.outline,
           width: 2,
         ),
       ),

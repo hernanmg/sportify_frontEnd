@@ -4,7 +4,7 @@ publish_to: 'none'
 version: 0.1.0
 
 environment:
-  sdk: '>=3.3.0 <4.0.0' # Subimos el mínimo para Dart 3
+  sdk: '>=3.10.0 <4.0.0'
 
 dependencies:
   flutter:
@@ -19,7 +19,6 @@ dependencies:
   google_sign_in: ^6.2.1        # Actualizado para nuevos Gradle
   flutter_facebook_auth: ^7.1.1   # Actualizado para nuevos Gradle
   shared_preferences: ^2.3.2     # Versión que corrige el error de Android
-  font_awesome_flutter: ^10.7.0
   flutter_launcher_icons: ^0.13.1
   fl_chart: ^0.69.0
   csv: ^6.0.0
@@ -28,9 +27,9 @@ dependencies:
   flutter_secure_storage: ^9.2.2
   dio: ^5.7.0
   socket_io_client: ^3.0.0
-  intl: ^0.20.2
-  firebase_core: ^3.13.0
-  firebase_messaging: ^15.2.5
+  intl: ^0.20.3
+  firebase_core: ^4.15.1
+  firebase_messaging: ^16.7.1
   flutter_local_notifications: ^18.0.1
   permission_handler: ^11.3.1
   flutter_contacts: ^1.1.9+2
@@ -39,13 +38,13 @@ dependencies:
   table_calendar: ^3.2.0
   local_auth: ^2.3.0
   connectivity_plus: ^6.1.0
+  url_launcher: ^6.3.3
+  flutter_map: ^8.3.2
+  latlong2: ^0.10.1
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
-dependency_overrides:
-  win32: ^5.10.0
-  path_provider_android: ^2.2.12
   
 flutter_icons:
   android: true
@@ -53,6 +52,9 @@ flutter_icons:
   remove_alpha_ios: true
   image_path: "assets/brand/isotipo.png"
 flutter:
+  config:
+    # CocoaPods aplica los macros de permission_handler definidos en el Podfile.
+    enable-swift-package-manager: false
   uses-material-design: true
   assets:
     - assets/brand/isotipo.png

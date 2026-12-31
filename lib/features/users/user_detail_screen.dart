@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:sportify_amateur/models/user.dart';
+import 'package:sportify_amateur/widgets/player_avatar.dart';
 
 class UserDetailScreen extends StatelessWidget {
   final User user;
@@ -24,17 +25,10 @@ class UserDetailScreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                CircleAvatar(
+                PlayerAvatar(
+                  avatarUrl: user.avatarUrl,
+                  displayName: user.displayName,
                   radius: 50,
-                  backgroundColor: Colors.blueAccent,
-                  child: Text(
-                    user.name.substring(0, 1).toUpperCase(),
-                    style: const TextStyle(
-                      fontSize: 40,
-                      color: Colors.white,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
                 ),
                 const SizedBox(height: 20),
                 Text(
@@ -49,7 +43,7 @@ class UserDetailScreen extends StatelessWidget {
                   user.email,
                   style: TextStyle(
                     fontSize: 16,
-                    color: Colors.grey[600],
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const Divider(

@@ -1,5 +1,5 @@
-﻿import 'package:flutter/material.dart';
-import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:sportify_amateur/core/services/auth_storage_services.dart';
 import 'package:sportify_amateur/core/services/category_service.dart';
@@ -60,23 +60,10 @@ class _InstitutionalInfoStepState extends State<InstitutionalInfoStep> {
   List<String> _joinInviteCategoryNames = [];
   final Set<int> _joinSelectedCategoryIds = {};
 
-  static const _fieldDecoration = InputDecoration(
-    border: OutlineInputBorder(),
-    filled: true,
-    fillColor: Colors.white,
-  );
-
   InputDecoration _inputDecoration(String label) {
-    return _fieldDecoration.copyWith(
+    return InputDecoration(
       labelText: label,
-      labelStyle: const TextStyle(
-        color: Color(0xFF374151),
-        fontWeight: FontWeight.w600,
-      ),
-      floatingLabelStyle: const TextStyle(
-        color: Color(0xFF111827),
-        fontWeight: FontWeight.w600,
-      ),
+      border: const OutlineInputBorder(),
     );
   }
 
@@ -229,7 +216,7 @@ class _InstitutionalInfoStepState extends State<InstitutionalInfoStep> {
       setState(() => _categories = cats);
       _snack('Categorías cargadas (${cats.length})', isError: false);
     } catch (e) {
-      _snack('No se pudieron cargar categorías: $e');
+      _snack('No se pudieron cargar categorías: ${ApiErrorMessages.from(e)}');
     } finally {
       if (mounted) setState(() => _seedingCategories = false);
     }
@@ -403,17 +390,20 @@ class _InstitutionalInfoStepState extends State<InstitutionalInfoStep> {
                         : _isDt
                             ? 'Como DT, unite al equipo del club'
                             : '¿Cómo querés empezar?',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF111827),
+                      color: Theme.of(context).colorScheme.onSurface,
                     ),
                   ),
                   if (_isPlatformAdmin) ...[
                     const SizedBox(height: 8),
                     Text(
                       'No necesitás código de invitación: vos gestionás el club.',
-                      style: TextStyle(fontSize: 13, color: Colors.grey[700]),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                   if (_isDt && _myTeams.isEmpty) ...[
@@ -421,7 +411,10 @@ class _InstitutionalInfoStepState extends State<InstitutionalInfoStep> {
                     Text(
                       'Si el administrador ya creó el equipo, pedile el código de invitación '
                       'y unite desde la opción de abajo.',
-                      style: TextStyle(fontSize: 13, color: Colors.grey[700]),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                   const SizedBox(height: 12),
@@ -456,8 +449,8 @@ class _InstitutionalInfoStepState extends State<InstitutionalInfoStep> {
                     const SizedBox(height: 20),
                     TextField(
                       controller: _teamNameController,
-                      style: const TextStyle(
-                        color: Color(0xFF111827),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
                         fontSize: 16,
                       ),
                       decoration: _inputDecoration('Nombre del equipo'),
@@ -527,8 +520,8 @@ class _InstitutionalInfoStepState extends State<InstitutionalInfoStep> {
                     else
                       DropdownButtonFormField<Sport>(
                         value: _selectedSport,
-                        style: const TextStyle(
-                          color: Color(0xFF111827),
+                        style: TextStyle(
+                          color: Theme.of(context).colorScheme.onSurface,
                           fontSize: 16,
                         ),
                         decoration: _inputDecoration('Deporte'),
@@ -553,7 +546,10 @@ class _InstitutionalInfoStepState extends State<InstitutionalInfoStep> {
                     const SizedBox(height: 4),
                     Text(
                       'Elegí al menos una (ej. M+35, M+40, M-Libre)',
-                      style: TextStyle(fontSize: 12, color: Colors.grey[700]),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Theme.of(context).colorScheme.onSurfaceVariant,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     if (_loadingCategories)
@@ -619,8 +615,8 @@ class _InstitutionalInfoStepState extends State<InstitutionalInfoStep> {
                     const SizedBox(height: 20),
                     TextField(
                       controller: _inviteCodeController,
-                      style: const TextStyle(
-                        color: Color(0xFF111827),
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onSurface,
                         fontSize: 16,
                         letterSpacing: 1.2,
                       ),

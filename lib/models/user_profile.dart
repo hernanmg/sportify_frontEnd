@@ -73,7 +73,7 @@ class UserProfile {
       bio: json['bio']?.toString(),
       experienciaDeportiva: json['experienciaDeportiva']?.toString(),
       fichaOrigen: json['fichaOrigen']?.toString(),
-      avatarUrl: json['avatarUrl']?.toString(),
+      avatarUrl: _parseAvatarUrl(json['avatarUrl'] ?? json['avatar_url']),
       profileCompletion: (json['profileCompletion'] as num?)?.toInt() ?? 0,
       estadoRegistro: json['estadoRegistro']?.toString() ?? 'pending',
       emailVerified: json['emailVerified'] == true,
@@ -115,6 +115,45 @@ class UserProfile {
       'createdAt': createdAt.toIso8601String(),
       'updatedAt': updatedAt.toIso8601String(),
     };
+  }
+
+  static String? _parseAvatarUrl(dynamic raw) {
+    final url = raw?.toString().trim();
+    if (url == null || url.isEmpty || url == 'null') return null;
+    return url;
+  }
+
+  UserProfile copyWith({
+    String? avatarUrl,
+    bool clearAvatarUrl = false,
+  }) {
+    return UserProfile(
+      id: id,
+      username: username,
+      email: email,
+      firstName: firstName,
+      lastName: lastName,
+      phone: phone,
+      fechaNacimiento: fechaNacimiento,
+      ciudad: ciudad,
+      provincia: provincia,
+      pais: pais,
+      bio: bio,
+      experienciaDeportiva: experienciaDeportiva,
+      fichaOrigen: fichaOrigen,
+      avatarUrl: clearAvatarUrl ? null : (avatarUrl ?? this.avatarUrl),
+      profileCompletion: profileCompletion,
+      estadoRegistro: estadoRegistro,
+      emailVerified: emailVerified,
+      phoneVerified: phoneVerified,
+      isActive: isActive,
+      googleId: googleId,
+      facebookId: facebookId,
+      ultimoLogin: ultimoLogin,
+      createdAt: createdAt,
+      updatedAt: updatedAt,
+      role: role,
+    );
   }
 
   String get fullName {

@@ -1,4 +1,5 @@
-﻿import 'package:flutter/material.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:sportify_amateur/widgets/player_avatar.dart';
 import 'package:intl/intl.dart';
@@ -10,6 +11,8 @@ import 'package:sportify_amateur/models/my_team_option.dart';
 import 'package:sportify_amateur/models/team_category_pick.dart';
 import 'package:sportify_amateur/models/player_eligibility.dart';
 import 'package:sportify_amateur/models/sport_event.dart';
+import 'package:sportify_amateur/models/event_location.dart';
+import 'package:sportify_amateur/widgets/event_location_picker.dart';
 
 class ConvocationFormScreen extends StatefulWidget {
   final SportEvent? existing;
@@ -40,6 +43,7 @@ class _ConvocationFormScreenState extends State<ConvocationFormScreen> {
   final _titleController = TextEditingController();
   final _opponentController = TextEditingController();
   final _locationController = TextEditingController();
+  EventLocationValue _eventLocation = const EventLocationValue();
   final _courtController = TextEditingController();
   final _notesController = TextEditingController();
 
@@ -119,6 +123,12 @@ class _ConvocationFormScreenState extends State<ConvocationFormScreen> {
     _titleController.text = e.title;
     _opponentController.text = e.opponentName ?? '';
     _locationController.text = e.location ?? '';
+    _eventLocation = EventLocationValue.fromEvent(
+      location: e.location,
+      locationLat: e.locationLat,
+      locationLng: e.locationLng,
+      locationUrl: e.locationUrl,
+    );
     _courtController.text = e.courtNumber ?? '';
     _notesController.text = e.notes ?? '';
     _matchDate = e.eventDate;
@@ -180,7 +190,7 @@ class _ConvocationFormScreenState extends State<ConvocationFormScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
+          SnackBar(content: Text(ApiErrorMessages.from(e))),
         );
       }
     } finally {
@@ -252,7 +262,7 @@ class _ConvocationFormScreenState extends State<ConvocationFormScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
+          SnackBar(content: Text(ApiErrorMessages.from(e))),
         );
       }
     } finally {
@@ -302,7 +312,7 @@ class _ConvocationFormScreenState extends State<ConvocationFormScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e')),
+          SnackBar(content: Text(ApiErrorMessages.from(e))),
         );
       }
     }
@@ -328,7 +338,7 @@ class _ConvocationFormScreenState extends State<ConvocationFormScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error al cargar plantel: $e')),
+          SnackBar(content: Text('Error al cargar plantel: ${ApiErrorMessages.from(e)}')),
         );
       }
     } finally {
@@ -356,7 +366,9 @@ class _ConvocationFormScreenState extends State<ConvocationFormScreen> {
           'categoryId': _selectedPick!.categoryId,
         'eventDate': dt.toIso8601String(),
         'opponentName': _opponentController.text.trim(),
-        'location': _locationController.text.trim(),
+        ..._eventLocation
+            .copyWith(text: _locationController.text.trim())
+            .toPayload(),
         'courtNumber': _courtController.text.trim().isEmpty
             ? null
             : _courtController.text.trim(),
@@ -379,7 +391,7 @@ class _ConvocationFormScreenState extends State<ConvocationFormScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: KeepSyncColors.flare),
+          SnackBar(content: Text(ApiErrorMessages.from(e)), backgroundColor: KeepSyncColors.flare),
         );
       }
     } finally {
@@ -426,7 +438,7 @@ class _ConvocationFormScreenState extends State<ConvocationFormScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error: $e'), backgroundColor: KeepSyncColors.flare),
+          SnackBar(content: Text(ApiErrorMessages.from(e)), backgroundColor: KeepSyncColors.flare),
         );
       }
     } finally {
@@ -453,7 +465,6 @@ class _ConvocationFormScreenState extends State<ConvocationFormScreen> {
               ? 'Editar convocatoria'
               : (_isOfficial ? 'Partido oficial' : 'Partido amistoso'),
         ),
-        backgroundColor: KeepSyncColors.turf,
       ),
       body: _step == 0 ? _buildStepMatch() : _buildStepSquad(),
     );
@@ -546,14 +557,12 @@ class _ConvocationFormScreenState extends State<ConvocationFormScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          TextFormField(
-            controller: _locationController,
-            decoration: const InputDecoration(
-              labelText: 'Lugar (estadio / predio) *',
-              border: OutlineInputBorder(),
-            ),
-            validator: (v) =>
-                v == null || v.trim().isEmpty ? 'Requerido' : null,
+          EventLocationPicker(
+            value: _eventLocation,
+            textController: _locationController,
+            label: 'Lugar (estadio / predio)',
+            requiredField: true,
+            onChanged: (value) => setState(() => _eventLocation = value),
           ),
           const SizedBox(height: 12),
           TextFormField(

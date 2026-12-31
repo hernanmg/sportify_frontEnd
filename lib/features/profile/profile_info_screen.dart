@@ -1,6 +1,8 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:sportify_amateur/core/services/user_profile_service.dart';
+import 'package:sportify_amateur/core/utils/api_error_messages.dart';
+import 'package:sportify_amateur/features/profile/widgets/editable_profile_avatar.dart';
 import 'package:sportify_amateur/models/user_profile.dart';
 
 class ProfileInfoScreen extends StatefulWidget {
@@ -68,7 +70,7 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error al cargar perfil: ${UserProfileService.errorMessage(e)}'),
+            content: Text('Error al cargar perfil: ${ApiErrorMessages.from(e)}'),
             backgroundColor: KeepSyncColors.flare,
           ),
         );
@@ -154,7 +156,7 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Error al actualizar perfil: ${UserProfileService.errorMessage(e)}',
+              'Error al actualizar perfil: ${ApiErrorMessages.from(e)}',
             ),
             backgroundColor: KeepSyncColors.flare,
             duration: const Duration(seconds: 6),
@@ -169,22 +171,25 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Información del Perfil'),
-        backgroundColor: KeepSyncColors.turf,
         actions: [
           TextButton(
             onPressed: _isSaving ? null : _saveProfile,
             child: _isSaving
-                ? const SizedBox(
+                ? SizedBox(
                     width: 18,
                     height: 18,
                     child: CircularProgressIndicator(
                       strokeWidth: 2,
-                      color: Colors.white,
+                      color: Theme.of(context).appBarTheme.foregroundColor ??
+                          Theme.of(context).colorScheme.onSurface,
                     ),
                   )
-                : const Text(
+                : Text(
                     'Guardar',
-                    style: TextStyle(color: Colors.white),
+                    style: TextStyle(
+                      color: Theme.of(context).appBarTheme.foregroundColor ??
+                          Theme.of(context).colorScheme.onSurface,
+                    ),
                   ),
           ),
         ],
@@ -200,20 +205,44 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        Center(
+                          child: Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: EditableProfileAvatar(
+                              avatarUrl: _userProfile!.avatarUrl,
+                              displayName: _userProfile!.fullName,
+                              radius: 50,
+                              onChanged: (url) {
+                                setState(() {
+                                  _userProfile = _userProfile!.copyWith(
+                                    avatarUrl: url,
+                                    clearAvatarUrl: url == null,
+                                  );
+                                });
+                              },
+                            ),
+                          ),
+                        ),
                         Container(
                           width: double.infinity,
                           margin: const EdgeInsets.only(bottom: 16),
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: Colors.blue.shade50,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .secondaryContainer,
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.blue.shade100),
+                            border: Border.all(
+                              color: Theme.of(context).colorScheme.outline,
+                            ),
                           ),
                           child: Text(
                             'Completá tus datos y tocá Guardar arriba a la derecha.',
                             style: TextStyle(
                               fontSize: 13,
-                              color: Colors.blue.shade900,
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .onSecondaryContainer,
                             ),
                           ),
                         ),
@@ -221,7 +250,7 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
                         _buildSection(
                           'Información Básica',
                           Icons.person,
-                          Colors.blue,
+                          Theme.of(context).colorScheme.secondary,
                           [
                             _buildTextField(
                               'Nombre',
@@ -251,7 +280,11 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
                               title: const Text('Fecha de nacimiento'),
                               subtitle: Text(
                                 _birthDateLabel(),
-                                style: TextStyle(color: Colors.grey[700]),
+                                style: TextStyle(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
                               ),
                               trailing: const Icon(Icons.edit_calendar),
                               onTap: _pickBirthDate,
@@ -265,7 +298,7 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
                         _buildSection(
                           'Ubicación',
                           Icons.location_on,
-                          Colors.orange,
+                          Theme.of(context).colorScheme.tertiary,
                           [
                             _buildTextField(
                               'Ciudad',
@@ -291,7 +324,7 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
                         _buildSection(
                           'Información Adicional',
                           Icons.info,
-                          Colors.purple,
+                          Theme.of(context).colorScheme.primary,
                           [
                             _buildTextField(
                               'Biografía',
@@ -364,11 +397,6 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
           floatingLabelBehavior: FloatingLabelBehavior.always,
           floatingLabelAlignment: FloatingLabelAlignment.start,
           prefixIcon: Icon(icon),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-          filled: true,
-          fillColor: Colors.white,
           contentPadding: const EdgeInsets.fromLTRB(12, 20, 12, 16),
           isDense: false,
         ),
@@ -383,9 +411,12 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Row(
+            Row(
               children: [
-                Icon(Icons.info_outline, color: Colors.grey),
+                Icon(
+                  Icons.info_outline,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
                 SizedBox(width: 8),
                 Text(
                   'Información del Sistema',
@@ -426,7 +457,9 @@ class _ProfileInfoScreenState extends State<ProfileInfoScreen> {
           Expanded(
             child: Text(
               value,
-              style: TextStyle(color: Colors.grey[700]),
+              style: TextStyle(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
             ),
           ),
         ],
