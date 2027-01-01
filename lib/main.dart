@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
@@ -56,21 +58,24 @@ import 'package:intl/date_symbol_data_local.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  try {
+    await Firebase.initializeApp(
+      options: DefaultFirebaseOptions.currentPlatform,
+    );
+    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
+  } catch (e) {
+    // El login tiene que abrir aunque FCM no esté disponible.
+    debugPrint('Firebase init: $e');
+  }
   DioClient.initialize();
   DioClient.onSessionExpired = () {
     NotificationService().disconnectOnLogout();
     AppNavigator.goToLoginSessionExpired();
   };
-  await initializeDateFormatting('es');
-  // FCM: no debe bloquear el arranque si no hay sesión o el JWT expiró.
   try {
-    await PushRegistrationService.instance.initialize();
+    await initializeDateFormatting('es');
   } catch (e) {
-    debugPrint('FCM init: $e');
+    debugPrint('Locale init: $e');
   }
   // Limpia el token al iniciar la app (solo para pruebas)
   // await storageService.clearStoredToken();
@@ -85,6 +90,11 @@ void main() async {
       child: const MainApp(),
     ),
   );
+  // FCM y el permiso de notificaciones van después del primer frame:
+  // en iOS con UIScene pedirlos antes puede cortar el arranque.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    unawaited(PushRegistrationService.instance.initialize());
+  });
 }
 
 class MainApp extends StatelessWidget {
