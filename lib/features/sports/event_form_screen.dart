@@ -2,7 +2,7 @@ import 'package:sportify_amateur/core/utils/api_error_messages.dart';
 import 'package:flutter/material.dart';
 import 'package:sportify_amateur/core/theme/keepsync_colors.dart';
 import 'package:flutter_contacts/flutter_contacts.dart';
-import 'package:permission_handler/permission_handler.dart';
+import 'package:permission_handler/permission_handler.dart' hide PermissionStatus;
 import 'package:provider/provider.dart';
 import 'package:sportify_amateur/core/common/season_provider.dart';
 import 'package:sportify_amateur/core/common/active_workspace_provider.dart';
@@ -1413,8 +1413,8 @@ class _EventFormScreenState extends State<EventFormScreen> {
         return;
       }
 
-      final granted = await FlutterContacts.requestPermission(readonly: true);
-      if (!granted) {
+      final perm = await FlutterContacts.permissions.request(PermissionType.read);
+      if (perm != PermissionStatus.granted && perm != PermissionStatus.limited) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('No se pudo acceder a los contactos')),
@@ -1422,16 +1422,23 @@ class _EventFormScreenState extends State<EventFormScreen> {
         return;
       }
 
-      final contacts = await FlutterContacts.getContacts(
-        withProperties: true,
-        withPhoto: false,
+      final contacts = await FlutterContacts.getAll(
+        properties: {
+          ContactProperty.name,
+          ContactProperty.phone,
+          ContactProperty.email,
+        },
       );
       final withPhone = contacts
-          .where((c) => c.phones.isNotEmpty && c.displayName.trim().isNotEmpty)
+          .where(
+            (c) =>
+                c.phones.isNotEmpty &&
+                (c.displayName ?? '').trim().isNotEmpty,
+          )
           .toList()
         ..sort(
-          (a, b) => a.displayName.toLowerCase().compareTo(
-                b.displayName.toLowerCase(),
+          (a, b) => (a.displayName ?? '').toLowerCase().compareTo(
+                (b.displayName ?? '').toLowerCase(),
               ),
         );
 
@@ -1502,7 +1509,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
                                   }
                                 });
                               },
-                              title: Text(c.displayName),
+                              title: Text(c.displayName ?? ''),
                               subtitle: Text(phone),
                             );
                           },
@@ -1529,7 +1536,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
         }
         for (final c in selected) {
           final line = _ExternalGuestLine();
-          line.name.text = c.displayName;
+          line.name.text = c.displayName ?? '';
           line.phone.text = c.phones.first.number;
           if (c.emails.isNotEmpty) {
             line.email.text = c.emails.first.address;

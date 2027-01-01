@@ -5,6 +5,21 @@ import firebase_messaging
 
 @main
 @objc class AppDelegate: FlutterAppDelegate, FlutterImplicitEngineDelegate {
+  // Con UIScene la ventana pertenece a la escena. Facebook y el teclado de
+  // Flutter siguen leyendo AppDelegate.window al arrancar.
+  override var window: UIWindow? {
+    get {
+      if let stored = super.window {
+        return stored
+      }
+      let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+      return scenes.flatMap(\.windows).first(where: \.isKeyWindow) ?? scenes.flatMap(\.windows).first
+    }
+    set {
+      super.window = newValue
+    }
+  }
+
   override func application(
     _ application: UIApplication,
     didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
