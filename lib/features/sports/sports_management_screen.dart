@@ -370,21 +370,21 @@ class _SportsManagementScreenState extends State<SportsManagementScreen> {
     switch (tab) {
       case _SportsMgmtTab.roster:
         if (!UserCapabilities.canManageRoster(_userRole)) return null;
-        return FloatingActionButton(
+        return FloatingActionButton.small(
           onPressed: () => _addToRoster(),
           tooltip: 'Agregar Jugador',
           child: const Icon(Icons.person_add),
         );
       case _SportsMgmtTab.events:
         if (!UserCapabilities.canManageSportsEvents(_userRole)) return null;
-        return FloatingActionButton(
+        return FloatingActionButton.small(
           onPressed: () => _createStaffEvent(),
           tooltip: 'Crear Evento',
           child: const Icon(Icons.add_circle),
         );
       case _SportsMgmtTab.convocations:
         if (!UserCapabilities.canManageConvocations(_userRole)) return null;
-        return FloatingActionButton(
+        return FloatingActionButton.small(
           onPressed: () => _createConvocation(),
           tooltip: 'Nueva Convocatoria',
           child: const Icon(Icons.sports_soccer),

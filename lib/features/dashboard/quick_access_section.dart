@@ -11,6 +11,7 @@ class QuickAccessSection extends StatefulWidget {
     required this.role,
     this.onRoleChanged,
     this.loadUserId,
+    this.onAvailabilityChanged,
   });
 
   final String? role;
@@ -20,11 +21,14 @@ class QuickAccessSection extends StatefulWidget {
 
   final Future<String?> Function()? loadUserId;
 
+  /// Avisa a Inicio si todavía se pueden sumar accesos.
+  final VoidCallback? onAvailabilityChanged;
+
   @override
-  State<QuickAccessSection> createState() => _QuickAccessSectionState();
+  State<QuickAccessSection> createState() => QuickAccessSectionState();
 }
 
-class _QuickAccessSectionState extends State<QuickAccessSection> {
+class QuickAccessSectionState extends State<QuickAccessSection> {
   static const _store = QuickAccessStore();
 
   String? _userId;
@@ -63,10 +67,17 @@ class _QuickAccessSectionState extends State<QuickAccessSection> {
       _selected = selected;
       _ready = true;
     });
+    widget.onAvailabilityChanged?.call();
   }
 
   List<QuickAccess> get _visible =>
       QuickAccessConfig.filter(_selected, widget.role);
+
+  bool get canAddMore =>
+      _ready &&
+      _visible.length < QuickAccessConfig.available(widget.role).length;
+
+  void openEditor() => _openEditor();
 
   Future<void> _update(List<QuickAccess> items) async {
     final role = widget.role;
@@ -86,6 +97,7 @@ class _QuickAccessSectionState extends State<QuickAccessSection> {
         ),
       );
     }
+    widget.onAvailabilityChanged?.call();
   }
 
   Future<void> _open(QuickAccess access) async {
@@ -127,8 +139,6 @@ class _QuickAccessSectionState extends State<QuickAccessSection> {
     final theme = Theme.of(context);
     final accent = _accent(context);
     final visible = _visible;
-    final canAddMore =
-        visible.length < QuickAccessConfig.available(widget.role).length;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -168,17 +178,6 @@ class _QuickAccessSectionState extends State<QuickAccessSection> {
             info: access.info(widget.role),
             onTap: () => _open(access),
             onLongPress: _openEditor,
-          ),
-        if (canAddMore)
-          OutlinedButton.icon(
-            onPressed: _openEditor,
-            style: OutlinedButton.styleFrom(
-              foregroundColor: accent,
-              minimumSize: const Size.fromHeight(44),
-              side: BorderSide(color: context.ks.border),
-            ),
-            icon: const Icon(Icons.add, size: 20),
-            label: const Text('Agregar'),
           ),
       ],
     );

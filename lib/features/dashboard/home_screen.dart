@@ -13,6 +13,7 @@ import 'package:sportify_amateur/features/dashboard/player_home_dashboard.dart';
 import 'package:sportify_amateur/features/onboarding/dt_guided_tour.dart';
 import 'package:sportify_amateur/features/help/home_help_search_bar.dart';
 import 'package:sportify_amateur/features/dashboard/quick_access_section.dart';
+import 'package:sportify_amateur/features/shell/app_shell_scope.dart';
 import 'package:sportify_amateur/widgets/keepsync_brand_logo.dart';
 import 'package:sportify_amateur/widgets/smooth_header_gradient.dart';
 
@@ -28,6 +29,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _roleLoaded = false;
   String? _userName;
   bool _helpSearchOpen = false;
+  final _quickAccessKey = GlobalKey<QuickAccessSectionState>();
 
   @override
   void initState() {
@@ -77,7 +79,20 @@ class _HomeScreenState extends State<HomeScreen> {
     final themeProvider = Provider.of<ThemeProvider>(context);
     final isDark = themeProvider.themeMode == ThemeMode.dark;
 
+    final canAddQuickAccess =
+        _quickAccessKey.currentState?.canAddMore ?? _roleLoaded;
+
     return Scaffold(
+      floatingActionButton: canAddQuickAccess
+          ? Padding(
+              padding: const EdgeInsets.only(bottom: kAppShellBottomInset),
+              child: FloatingActionButton.small(
+                tooltip: 'Agregar acceso rápido',
+                onPressed: () => _quickAccessKey.currentState?.openEditor(),
+                child: const Icon(Icons.add, size: 20),
+              ),
+            )
+          : null,
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
@@ -204,8 +219,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(height: 8),
                   if (_roleLoaded)
                     QuickAccessSection(
+                      key: _quickAccessKey,
                       role: _role,
                       onRoleChanged: (role) => setState(() => _role = role),
+                      onAvailabilityChanged: () {
+                        if (mounted) setState(() {});
+                      },
                     ),
                 ],
               ),

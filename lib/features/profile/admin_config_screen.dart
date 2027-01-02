@@ -20,22 +20,32 @@ class _AdminConfigScreenState extends State<AdminConfigScreen> {
   @override
   void initState() {
     super.initState();
-    _loadUserRole();
-    _loadMetrics();
+    _bootstrap();
+  }
+
+  Future<void> _bootstrap() async {
+    await _loadUserRole();
+    await _loadMetrics();
   }
 
   Future<void> _loadUserRole() async {
     final role = await _authStorage.getRole();
+    if (!mounted) return;
     setState(() => _userRole = role);
   }
 
   Future<void> _loadMetrics() async {
     try {
       final metrics = await _metricsService.getDashboardMetrics(
-          userRole: _userRole ?? 'player');
+        userRole: _userRole ?? 'player',
+      );
+      if (!mounted) return;
       setState(() => _metrics = metrics);
     } catch (e) {
-      print('Error loading metrics: $e');
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No pudimos cargar las métricas.')),
+      );
     }
   }
 

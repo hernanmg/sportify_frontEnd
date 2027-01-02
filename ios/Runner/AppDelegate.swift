@@ -29,6 +29,7 @@ import firebase_messaging
     // que atiende flutter_local_notifications.
     UNUserNotificationCenter.current().delegate = self
     FLTFirebaseMessagingPlugin.configureNotificationCenterDelegate()
+    application.registerForRemoteNotifications()
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
 

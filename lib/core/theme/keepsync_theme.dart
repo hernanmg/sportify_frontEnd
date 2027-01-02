@@ -151,7 +151,13 @@ abstract final class KeepSyncTheme {
       floatingActionButtonTheme: const FloatingActionButtonThemeData(
         backgroundColor: KeepSyncColors.volt,
         foregroundColor: KeepSyncColors.onVolt,
-        elevation: 4,
+        elevation: 3,
+        iconSize: 20,
+        sizeConstraints: BoxConstraints.tightFor(width: 44, height: 44),
+        smallSizeConstraints: BoxConstraints.tightFor(width: 40, height: 40),
+        extendedSizeConstraints: BoxConstraints.tightFor(height: 40),
+        extendedPadding: EdgeInsets.symmetric(horizontal: 12),
+        extendedIconLabelSpacing: 6,
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,

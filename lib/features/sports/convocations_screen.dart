@@ -11,6 +11,7 @@ import 'package:sportify_amateur/core/utils/user_capabilities.dart';
 import 'package:sportify_amateur/core/utils/sport_event_category.dart';
 import 'package:sportify_amateur/features/sports/convocation_form_screen.dart';
 import 'package:sportify_amateur/features/sports/post_match_screen.dart';
+import 'package:sportify_amateur/features/shell/app_shell_scope.dart';
 import 'package:sportify_amateur/widgets/empty_state_hint.dart';
 import 'package:sportify_amateur/widgets/player_avatar.dart';
 import 'package:sportify_amateur/models/player_eligibility.dart';
@@ -561,6 +562,9 @@ class ConvocationsScreenState extends State<ConvocationsScreen> {
                   onRefresh: _load,
                   child: filtered.isEmpty
                       ? ListView(
+                          padding: const EdgeInsets.only(
+                            bottom: kAppShellBottomInset + 24,
+                          ),
                           children: [
                             SizedBox(
                               height: MediaQuery.of(context).size.height * 0.55,
@@ -577,7 +581,12 @@ class ConvocationsScreenState extends State<ConvocationsScreen> {
                           ],
                         )
                       : ListView.builder(
-                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          padding: const EdgeInsets.fromLTRB(
+                            12,
+                            0,
+                            12,
+                            kAppShellBottomInset + 32,
+                          ),
                           itemCount: filtered.length,
                           itemBuilder: (context, i) {
                             final c = filtered[i];
